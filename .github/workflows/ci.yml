@@ -70,8 +70,8 @@ jobs:
         run: |
           sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
           pdfinfo main.pdf
-          echo "=== Checking enumitem / microtype / undefined-ref warnings ==="
-          ! grep -E "Package enumitem Warning|Package microtype Warning|LaTeX Warning: Reference .* undefined|LaTeX Warning: There were undefined references" main.log
+          echo "=== Checking enumitem / microtype / layout / undefined-ref warnings ==="
+          ! grep -E 'Package enumitem Warning|Package microtype Warning|LaTeX Warning: Float too large|Overfull \\hbox|LaTeX Warning: Reference .* undefined|LaTeX Warning: There were undefined references' main.log
           mv main.pdf From_Formulas_to_Programs.pdf
 
       - name: Upload built book PDF artifact

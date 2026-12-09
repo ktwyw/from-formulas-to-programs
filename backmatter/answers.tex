@@ -116,8 +116,9 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
 
 \section*{Chapter 7 (C\#)}
 \begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
-\item[\AnswerRef{7.2}] With LINQ, \code{resistors.Sum(r => r.Ohms)} gives the series total and
-  \code{1.0 / resistors.Sum(r => 1.0 / r.Ohms)} gives the parallel equivalent. Self-check
+\item[\AnswerRef{7.2}] With LINQ, the series total is \code{resistors.Sum(r => r.Ohms)},
+  while the parallel equivalent is the reciprocal of
+  \code{resistors.Sum(r => 1.0 / r.Ohms)}. Self-check
   for $100\,\Omega$, $200\,\Omega$ and $300\,\Omega$: $R_\mathrm{series} = 600.0\,\Omega$
   and $R_\mathrm{parallel} = 600/11 \approx 54.55\,\Omega$.
 \end{description}
