@@ -5,7 +5,7 @@
 **How engineers compute in Python, Fortran, C, MATLAB and more — a book for first-year engineering
 students, with every example program provided as a file and verified against automated checks.**
 
-[![Book: PDF](https://img.shields.io/badge/book-PDF-blue.svg)](From_Formulas_to_Programs.pdf)
+[![Book: 227 pages](https://img.shields.io/badge/book-227%20pages-blue.svg)](From_Formulas_to_Programs.pdf)
 [![Programs: 86 files](https://img.shields.io/badge/programs-86%20files-brightgreen.svg)](code)
 [![CI](https://github.com/ktwyw/from-formulas-to-programs/actions/workflows/ci.yml/badge.svg)](https://github.com/ktwyw/from-formulas-to-programs/actions/workflows/ci.yml)
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
