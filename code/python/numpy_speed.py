@@ -5,8 +5,9 @@ import numpy as np
 n = 1_000_000
 x = np.linspace(0.0, 10.0, n)
 
-# 1. Pure Python loop over a list
-xs = list(x)
+# 1. Pure Python loop over a list of built-in Python floats
+#    (setup cost of x.tolist() is outside the timed loop)
+xs = x.tolist()
 start = time.perf_counter()
 y_loop = [0.0] * n
 for i in range(n):

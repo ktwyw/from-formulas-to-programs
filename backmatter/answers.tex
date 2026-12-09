@@ -6,21 +6,29 @@ These answers are short on purpose. Try each exercise yourself before you read t
 a numerical answer is given, it was computed with the programs of these notes.
 
 \section*{Chapter 1}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{1.1}] $(252, 105) \to (105, 42) \to (42, 21) \to (21, 0)$. The loop body runs three
   times and the greatest common divisor is 21.
 \item[\AnswerRef{1.2}] (a) declarative (and functional): the formula states what to compute; (b)
   imperative; (c) declarative; (d) array programming; (e) object-oriented.
-\item[\AnswerRef{1.4}] Compiled languages need a defined entry point because the operating system starts
-  an executable file at one particular place; interpreters simply start at the top of the
-  script.
+\item[\AnswerRef{1.4}] Executable startup and source-level syntax are distinct. Every compiled
+  executable has a low-level startup entry point provided by the runtime/linker, but
+  languages differ in how source code names the programmer's start: C requires a function
+  called \code{main}, Fortran uses a \code{program} unit without a \code{main} function, and
+  modern C\# allows top-level statements (the compiler generates the entry point
+  automatically).
 \item[\AnswerRef{1.6}] If a value read from a form or a file is a string, \code{+} concatenates instead
   of adding, so a load of \code{"3"} kN plus 4 kN becomes \code{"34"}. No error is raised,
   and the wrong number propagates silently.
+\item[\AnswerRef{1.7}] The nine full-chapter languages in Table~\ref{tab:tiobe} sum to
+  $20.86 + 11.48 + 8.89 + 8.35 + 3.39 + 2.42 + 2.27 + 1.21 + 1.08 = 59.95\%$ of the index.
+  Adding Julia's stated $0.68\%$ gives a lower bound of $60.63\%$ for all eleven
+  full-chapter languages; the exact total cannot be obtained from the chapter alone because
+  the Wolfram Language is given only as a rank band (51--100) without a numerical rating.
 \end{description}
 
 \section*{Chapter 2}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{2.1}] $5 = 101_2$, $12 = 1100_2$, $100 = 1100100_2$.
 \item[\AnswerRef{2.2}] An unsigned 16-bit integer holds $0$ to $2^{16}-1 = 65\,535$. Counting once per
   second, it overflows after $65\,536\unit{s} \approx 18.2$ hours and starts again at 0.
@@ -38,7 +46,7 @@ a numerical answer is given, it was computed with the programs of these notes.
 \end{description}
 
 \section*{Chapter 3 (Python)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{3.2}] $-40$ is the same on both scales.
 \item[\AnswerRef{3.3}] The maximum absolute errors over $0 \le t \le 20\unit{s}$ are:
 \begin{center}
@@ -56,16 +64,20 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
   (slightly less at lower Reynolds numbers, where $f_D$ still decreases with $\mathrm{Re}$).
   If part of the range is laminar, the slope there is 1, because $\Delta p \propto Q$ in
   Poiseuille flow.
-\item[\AnswerRef{3.8}] With $\Delta t = 0.02$ the total energy is no longer conserved: in
-  our run it drifts from $0.63$ to $0.55$ over 2000 steps. With $\Delta t = 0.05$ two
-  particles come so close in one step that the huge repulsive force throws them apart,
-  the energy grows without limit, and after a few hundred steps the program prints
-  \code{nan}. Nothing in the code reports an error. A time step must be small compared
-  with the fastest motion in the system.
+\item[\AnswerRef{3.8}] Keeping \code{n\_steps = 2000} fixed changes the physical duration
+  ($10$, $40$ and $100$ reduced time units for $\Delta t = 0.005$, $0.02$ and $0.05$); for a
+  fair accuracy comparison, hold the physical duration fixed (e.g.\ $t = 10$) and plot the
+  total-energy excursion per particle $|E(t) - E(0)|/N$ over time rather than comparing two
+  endpoints alone. At $\Delta t = 0.02$, total energy fluctuates strongly across snapshots
+  rather than staying near $0.63$. At $\Delta t = 0.05$, NumPy emits
+  \code{RuntimeWarning}s (divide by zero / invalid value) without raising an exception, the
+  first sampled diagnostic at step~250 is already \code{nan}, and the script finishes with
+  exit status~0. Always inspect both warnings and energy trajectories before trusting a
+  simulation.
 \end{description}
 
 \section*{Chapter 4 (Fortran)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{4.1}] The output changes only slightly: for example, the exact speed at $t = 6\unit{s}$
   becomes $43.8152$ instead of $43.8151$. The constant \code{0.25} is exactly representable
   in single precision, but \code{9.81} is stored as $9.8100004196\ldots$, an error of about
@@ -78,7 +90,7 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
 \end{description}
 
 \section*{Chapter 5 (C)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{5.1}] The compiler itself succeeds, but the \emph{linker} reports undefined references
   to \code{sqrt} and \code{tanh}, because the maths library was not linked. (Some compilers
   replace simple calls by built-in instructions, so the error may not always appear.)
@@ -91,18 +103,53 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
   grows until memory runs out.
 \end{description}
 
+\section*{Chapter 6 (C++)}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
+\item[\AnswerRef{6.2}] Subtracting the two symmetric cutouts of width $(b - t_w)/2$ and height
+  $h - 2t_f$ from the bounding rectangle gives
+  $A = bh - (b - t_w)(h - 2t_f)$ and
+  $I = \tfrac{1}{12}\bigl[bh^3 - (b - t_w)(h - 2t_f)^3\bigr]$.
+  Self-check: for $b = 0.10\unit{m}$, $h = 0.20\unit{m}$, $t_f = 0.01\unit{m}$,
+  $t_w = 0.008\unit{m}$, $A = 3.440\times10^{-3}\unit{m^2}$ and
+  $I = 2.1955\times10^{-5}\unit{m^4}$.
+\end{description}
+
+\section*{Chapter 7 (C\#)}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
+\item[\AnswerRef{7.2}] With LINQ, \code{resistors.Sum(r => r.Ohms)} gives the series total and
+  \code{1.0 / resistors.Sum(r => 1.0 / r.Ohms)} gives the parallel equivalent. Self-check
+  for $100\,\Omega$, $200\,\Omega$ and $300\,\Omega$: $R_\mathrm{series} = 600.0\,\Omega$
+  and $R_\mathrm{parallel} = 600/11 \approx 54.55\,\Omega$.
+\end{description}
+
 \section*{Chapter 8 (Java)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{8.2}] A heat loss of 50~W requires $R_\mathrm{total} = 45/50 = 0.9\unit{K/W}$. The
   other layers contribute $0.0542\unit{K/W}$, so the insulation must provide $0.8458\unit{K/W}$,
-  i.e.\ $L = 0.8458 \times 0.035 \times 10 \approx 0.30\unit{m}$ of insulation.
+  i.e.\ $L = 0.8458 \times 0.035 \times 10 \approx 0.296\unit{m}$ of insulation.
+\item[\AnswerRef{8.3}] At $T_m = 293\unit{K}$ and $\varepsilon = 0.9$,
+  $h_r = 4\varepsilon\sigma T_m^3 = 5.134\unit{W/(m^2\,K)}$. Placing radiation in parallel
+  with interior convection ($h_\mathrm{in} = 8\unit{W/(m^2\,K)}$) reduces the interior
+  surface resistance from $0.01250\unit{K/W}$ to $1/[10(8 + 5.134)] = 0.007614\unit{K/W}$,
+  raising the heat loss from $132.38\unit{W}$ (recovered at $\varepsilon = 0$) to
+  $134.31\unit{W}$.
 \item[\AnswerRef{8.4}] \code{int} is a primitive value; \code{Integer} is an object that wraps one.
   Java's generic collections can hold only objects, so a list of integers is a
   \code{List<Integer>}.
 \end{description}
 
+\section*{Chapter 9 (JavaScript)}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
+\item[\AnswerRef{9.1}] Expected console results: \code{0.1 + 0.2} $\to$
+  \code{0.30000000000000004} (binary floating-point rounding); \code{"5" - 2} $\to$ \code{3}
+  (coerced to number); \code{"5" + 2} $\to$ \code{"52"} (string concatenation);
+  \code{[] + []} $\to$ \code{""} (empty arrays convert to empty strings);
+  \code{typeof NaN} $\to$ \code{"number"} (\code{NaN} is an IEEE~754 \code{Number} value);
+  \code{[1, 2, 10].sort()} $\to$ \code{[1, 10, 2]} (default lexicographic string sort).
+\end{description}
+
 \section*{Chapter 10 (MATLAB)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{10.2}] \code{x} is $1\times11$. \code{x*x} fails (inner dimensions 11 and 1 do not
   match); \code{x.*x} is $1\times11$; \code{x*x\sq{}} is $1\times1$ (the sum of squares);
   \code{x\sq{}*x} is $11\times11$ (an outer product); \code{x\^{}2} fails (only square matrices
@@ -110,7 +157,7 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
 \end{description}
 
 \section*{Chapter 11 (Wolfram Language)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{11.3}] $w(x) = \dfrac{q x}{24EI}\left(L^3 - 2Lx^2 + x^3\right)$, with maximum
   $w(L/2) = \dfrac{5qL^4}{384EI}$.
 \item[\AnswerRef{11.4}] $\sqrt{1+x} \approx 1 + \tfrac{x}{2} - \tfrac{x^2}{8}$. Used, for example, in
@@ -118,22 +165,36 @@ max.\ error (m/s) & 0.928 & 0.458 & 0.227 & 0.113\\
 \end{description}
 
 \section*{Chapter 12 (R)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{12.3}] \code{c(1, 2, 3) + c(10, 20, 30, 40, 50, 60)} gives \code{11 22 33 41 52 63}:
   the shorter vector is recycled. \code{c(1, 2) + c(10, 20, 30)} gives \code{11 22 31} with a
   warning, because 3 is not a multiple of 2 --- usually a sign of a mistake.
 \item[\AnswerRef{12.4}] Slope $1.99$, intercept $0.04$, $R^2 = 0.997$.
 \end{description}
 
+\section*{Chapter 13 (Julia)}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
+\item[\AnswerRef{13.2}] Starting from $x_0 = 2.0$ with \code{tol = 1e-12}, Newton's method
+  converges in 5~iterations to \code{2.094551481542327}, with $|f(x)| < 10^{-14}$ (compare
+  \file{code/rosetta/rosetta.jl}).
+\end{description}
+
+\section*{Chapter 14 (Other Languages)}
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
+\item[\AnswerRef{14.6}] Simulating \code{FallingBody} to at least $60\unit{s}$ gives ground
+  contact ($h = 0$) at $t = 57.5029\unit{s}$, matching the exact solution of
+  $3000 - (v_\mathrm{t}^2/g)\ln(\cosh(gt/v_\mathrm{t})) = 0$.
+\end{description}
+
 \section*{Chapter 15 (Rosetta)}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{15.3}] Simpson's rule with $n = 100$ gives an error of $1.08\times10^{-8}$, about
   15\,000 times smaller than the trapezoidal rule with the same number of function
   evaluations.
 \end{description}
 
 \section*{Chapter 16}
-\begin{description}[style=nextline,leftmargin=0pt,font=\normalfont]
+\begin{description}[style=nextline,leftmargin=0pt,labelwidth=0pt,labelsep=0pt,font=\normalfont]
 \item[\AnswerRef{16.1}] Reasonable choices (others can be defended): (a) \py; (b) a well-structured
   spreadsheet, or \py if the calculation is complex --- what matters most is that finance can
   check it; (c) a PLC language such as Structured Text; (d) an existing CFD code (C++ or

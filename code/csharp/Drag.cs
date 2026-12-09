@@ -1,5 +1,6 @@
 // Falling object with quadratic air drag, explicit Euler method.
 using System;
+using System.Globalization;
 
 class Drag
 {
@@ -16,6 +17,7 @@ class Drag
 
     static void Main()
     {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         int nSteps = (int)Math.Round(TEnd / Dt);
         double[] t = new double[nSteps + 1];     // arrays start filled with 0.0
         double[] v = new double[nSteps + 1];

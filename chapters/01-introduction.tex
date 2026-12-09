@@ -282,12 +282,15 @@ language Modelica (Section~\ref{sec:modelica}) are also declarative.
 
 Engineers and scientists work with vectors and matrices. \term[array programming]{Array programming} lets
 you apply an operation to a whole array at once, without writing a loop. If \code{T} is an
-array of 1000 temperatures in Celsius, then in MATLAB, \py with NumPy, R, Julia or modern
+array of 1000 temperatures in Celsius, then in MATLAB, \py with NumPy, R or modern
 Fortran you can write
 \begin{lstlisting}[language=Python]
-T_kelvin = T + 273.15
+T_kelvin = T + 273.15            # Python/NumPy, MATLAB, R, Fortran
+# T_kelvin = T .+ 273.15         # Julia: explicit dot broadcasts over an array
 \end{lstlisting}
-and all 1000 values are converted. This style was pioneered by the language APL in the
+and all 1000 values are converted (in Julia the element-wise broadcast operator is
+\code{.+}, so \code{[0.0, 100.0] .+ 273.15} gives \code{[273.15, 373.15]}; see
+Chapter~\ref{ch:julia}). This style was pioneered by the language APL in the
 1960s and became mainstream through MATLAB. It is the natural style for numerical work,
 and it is usually much faster than an explicit loop in an interpreted language
 (Section~\ref{sec:numpy-speed}).
@@ -615,8 +618,10 @@ Four observations are worth making.
 
 \begin{enumerate}
 \item \textbf{\py is clearly first.} Its rating is almost twice that of the second
-  language. This is one reason why ENG 101 teaches \py: the skills you learn are the ones
-  most in demand, and help is easy to find.
+  language. Because TIOBE measures web visibility rather than hiring directly, this does
+  not by itself prove job demand, but it does reflect how widely \py is taught and written
+  about --- one practical reason ENG 101 uses \py: tutorials, documentation and community
+  help are easy to find.
 \item \textbf{Old languages are still strong.} C (1972) is second, Fortran (1957) is
   13th, and assembly language is 17th. Languages do not disappear when newer ones arrive,
   because the software written in them is still running and still needs engineers who can
@@ -709,8 +714,11 @@ Each language chapter is organised around this list, so you can jump straight to
 \item In JavaScript, \code{"3" + 4} gives \code{"34"}, but \code{"3" - 4} gives \code{-1}.
   Explain in your own words why such behaviour could be dangerous in an engineering
   calculation.
-\item Look at Table~\ref{tab:tiobe}. Add up the ratings of the languages that have their
-  own chapter in these notes. What share of the TIOBE index do these chapters cover? Then
-  explain in two or three sentences why TypeScript can be near the top of a ranking based on
-  GitHub but only 41st in the TIOBE index.
+\item Look at Table~\ref{tab:tiobe}. Add up the ratings of the nine full-chapter languages
+  that appear in the top 20 (\py, Fortran, C, C++, C\#, Java, JavaScript, MATLAB and R).
+  Using the additional Julia figure stated in the text (0.68\%), what lower bound do you
+  obtain for all eleven full-chapter languages, and why can you not determine the exact
+  all-chapter total from this table alone? Then explain in two or three sentences why
+  TypeScript can be near the top of a ranking based on GitHub but only 41st in the TIOBE
+  index.
 \end{exercises}

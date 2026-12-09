@@ -9,8 +9,8 @@
 \renewcommand{\ttdefault}{lmtt}
 \usepackage[a4paper,left=22mm,right=22mm,top=22mm,bottom=22mm,headheight=16pt,headsep=7mm,footskip=12mm]{geometry}
 \usepackage{microtype,amsmath,amssymb,xspace}
-% Typewriter text must stay plain ASCII: no << >> -- ligatures in code set outside listings.
-\DisableLigatures[<,>,-,`,',\,]{encoding = T1, family = tt*}
+% Typewriter text must stay plain ASCII: disable all T1 ligatures cleanly for lmtt.
+\DisableLigatures{encoding = T1, family = tt*}
 \usepackage{textcomp}
 \usepackage{setspace}
 \setstretch{1.055}
@@ -34,9 +34,8 @@
 \definecolor{codegreen}{HTML}{4F7A5A}
 \definecolor{coderust}{HTML}{A8452E}
 \definecolor{navy}{HTML}{0E2A47}
-\usepackage{graphicx,float,rotating}
+\usepackage{graphicx,float,rotating,pdflscape}
 \usepackage{xurl,ragged2e}
-\definecolor{mint}{gray}{1}
 \usepackage{tikz,pgfplots}
 \usetikzlibrary{arrows.meta,positioning,calc,shapes.geometric,fit,backgrounds}
 \pgfplotsset{compat=1.18}
@@ -44,7 +43,8 @@
 \renewcommand{\tabularxcolumn}[1]{>{\RaggedRight\arraybackslash}p{#1}}
 \usepackage[font=small,labelfont={sf,bf,color=ink},labelsep=period,skip=8pt]{caption}
 \usepackage{enumitem}
-\setlist{leftmargin=*,topsep=6pt,itemsep=5pt,parsep=2pt}
+\setlist[itemize,enumerate]{leftmargin=*,topsep=6pt,itemsep=5pt,parsep=2pt}
+\setlist[description]{topsep=6pt,itemsep=5pt,parsep=2pt}
 \usepackage{titlesec}
 \newcommand{\BookChapterLabel}{CHAPTER}
 \titleformat{\chapter}[display]
@@ -87,7 +87,7 @@
 
 \usepackage[colorlinks=true,linkcolor=accent,citecolor=accent,urlcolor=accent,unicode=true,bookmarksnumbered=true]{hyperref}
 \usepackage{bookmark}
-\hypersetup{pdftitle={\BookTitle: \BookSubtitle},pdfauthor={\BookAuthor},pdfsubject={ENG 101 Programming for Engineers, reading notes},pdfkeywords={programming languages, engineering, Python, course notes}}
+\hypersetup{pdftitle={\BookTitle: \BookSubtitle},pdfauthor={\BookAuthor},pdfsubject={ENG 101 Programming for Engineers, reading notes},pdfkeywords={programming languages, engineering, Python, course notes},pdflang={en-GB}}
 \setcounter{tocdepth}{0}
 \setcounter{secnumdepth}{1}
 \setlength{\parindent}{0pt}

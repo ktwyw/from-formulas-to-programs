@@ -1,7 +1,9 @@
 /* Read numbers from a file into a growing array; compute mean and std. */
+#include <ctype.h>
+#include <errno.h>
+#include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
-#include <math.h>
 
 typedef struct {
     double mean;
@@ -18,10 +20,10 @@ Stats compute_stats(const double *x, size_t n)
         if (x[i] < s.min) s.min = x[i];
         if (x[i] > s.max) s.max = x[i];
     }
-    s.mean /= n;
+    s.mean /= (double)n;
     for (size_t i = 0; i < n; i++)
         s.std += (x[i] - s.mean) * (x[i] - s.mean);
-    s.std = sqrt(s.std / (n - 1));
+    s.std = sqrt(s.std / (double)(n - 1));
     return s;
 }
 
@@ -36,8 +38,30 @@ int main(int argc, char *argv[])
 
     size_t n = 0, capacity = 4;
     double *x = malloc(capacity * sizeof *x);   /* memory on the heap */
-    double value;
-    while (fscanf(f, "%lf", &value) == 1) {
+    if (x == NULL) {
+        fprintf(stderr, "Out of memory\n");
+        fclose(f);
+        return EXIT_FAILURE;
+    }
+
+    char line[256];
+    size_t line_no = 0;
+    while (fgets(line, sizeof line, f) != NULL) {
+        line_no++;
+        char *p = line;
+        while (isspace((unsigned char)*p)) p++;
+        if (*p == '\0') continue;               /* skip blank lines */
+
+        errno = 0;
+        char *end = NULL;
+        double value = strtod(p, &end);
+        while (end != NULL && isspace((unsigned char)*end)) end++;
+        if (errno != 0 || end == p || *end != '\0' || !isfinite(value)) {
+            fprintf(stderr, "%s:%zu: invalid number: %s", filename, line_no, p);
+            free(x);
+            fclose(f);
+            return EXIT_FAILURE;
+        }
         if (n == capacity) {                    /* full: double the size */
             capacity *= 2;
             double *bigger = realloc(x, capacity * sizeof *x);
@@ -47,6 +71,12 @@ int main(int argc, char *argv[])
         x[n++] = value;
     }
     fclose(f);
+
+    if (n < 2) {
+        fprintf(stderr, "%s: need at least 2 observations (got %zu)\n", filename, n);
+        free(x);
+        return EXIT_FAILURE;
+    }
 
     Stats s = compute_stats(x, n);
     printf("n = %zu\nmean = %.2f MPa\nstd  = %.2f MPa\nrange = [%.1f, %.1f] MPa\n",

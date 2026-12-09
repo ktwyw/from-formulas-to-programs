@@ -226,9 +226,16 @@ $ ./readstats ../data/yield.txt
 \end{lstlisting}
 \outfile{c/readstats.out}
 Compare this with the short \py program \file{read\_csv.py} in Chapter~\ref{ch:python}, which does a similar job.
-The C version is longer because it does by hand what \py does automatically: managing
-memory, checking that the file exists, and growing the array. In return, it uses exactly as
-much memory as needed and runs on a system with no operating system at all.
+The C version is longer because it does by hand what \py does automatically: checking that
+the file opens and that \code{malloc}/\code{realloc} succeed, validating every line so
+malformed text is reported instead of silently ending the read, requiring at least two
+observations for a sample standard deviation, and growing the buffer by doubling its
+capacity. Notice the distinction between \emph{length} ($n$) and \emph{capacity}: starting
+at 4 slots and doubling on overflow reserves 16 slots to store 10 values (amortised
+constant-time growth, leaving 6 spare slots). Because the program uses \code{<stdio.h>}
+file I/O and heap allocation, it targets a \emph{hosted} C environment (an operating system
+or runtime support); bare-metal microcontrollers usually rely on fixed static buffers
+instead.
 
 \section{Structures}
 
@@ -271,7 +278,9 @@ $ gcc -std=c11 -O2 -Wall -o drag drag.c -lm
 $ ./drag
 \end{lstlisting}
 \outfile{c/drag.out}
-Again identical to \py and Fortran. The array size is a compile-time constant
+The numerical values agree with \py and Fortran to all printed digits (Fortran prints
+uppercase \code{E} in scientific notation where C and \py print lowercase \code{e}). The
+array size is a compile-time constant
 (\code{\#define N\_STEPS 40}), which is typical of embedded C, where dynamic memory is often
 forbidden. \code{v * v} is used instead of \code{pow(v, 2)}, a common and slightly faster
 idiom.
@@ -283,28 +292,7 @@ computers on a single chip that control motors, read sensors and run machines. A
 board is a friendly introduction; its ``sketches'' are C++ but look almost like C. The
 following program for an Arduino reads a temperature sensor and switches a fan on and off
 with \term{hysteresis}, so that the fan does not chatter around the set point:
-\begin{lstlisting}[language=C]
-const int SENSOR_PIN = A0;
-const int FAN_PIN = 9;
-const float T_ON = 30.0, T_OFF = 27.0;   /* degrees C */
-int fan_on = 0;
-
-void setup() {
-    pinMode(FAN_PIN, OUTPUT);
-    Serial.begin(9600);
-}
-
-void loop() {                             /* called again and again, forever */
-    int raw = analogRead(SENSOR_PIN);     /* 0 ... 1023 */
-    float volts = raw * 5.0 / 1023.0;
-    float T = (volts - 0.5) * 100.0;      /* TMP36 sensor: 10 mV per degree */
-    if (!fan_on && T > T_ON)  fan_on = 1;
-    if (fan_on && T < T_OFF)  fan_on = 0;
-    digitalWrite(FAN_PIN, fan_on ? HIGH : LOW);
-    Serial.println(T);
-    delay(500);                           /* wait 0.5 s */
-}
-\end{lstlisting}
+\codefile{C}{others/fan_control.ino}{Arduino thermostat with hysteresis (untested without hardware)}
 Embedded C has its own rules: memory is measured in kilobytes, there may be no
 floating-point hardware, timing must be predictable, and the program must never crash.
 Safety-critical industries use coding standards such as \textbf{MISRA C} (automotive) that

@@ -1,0 +1,81 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  verify-examples:
+    name: Multi-language examples & regression tests
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Julia
+        uses: julia-actions/setup-julia@v2
+        with:
+          version: "1"
+
+      - name: Install system compilers and runtimes
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends \
+            gcc g++ gfortran default-jdk nodejs r-base \
+            golang rustc sqlite3 octave mono-mcs mono-runtime
+
+      - name: Install Python dependencies
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt nbconvert
+
+      - name: Run Chapter 3 student pytest suite
+        working-directory: code/python
+        run: pytest -v test_drag.py
+
+      - name: Run repository regression and edge-case tests
+        run: pytest -v tests/
+
+      - name: Run cross-language example checker (release profile)
+        run: |
+          python tools/check_examples.py \
+            --require python,c,cpp,fortran,java,javascript,r,julia,go,rust,sql,octave,csharp,bash
+
+      - name: Execute companion Jupyter notebook
+        run: |
+          jupyter nbconvert --to notebook --execute notebooks/running_example.ipynb \
+            --output /tmp/running_example_executed.ipynb
+
+  build-book:
+    name: Build LaTeX book PDF
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile main.tex with TeX Live
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: main.tex
+          compiler: latexmk
+          args: -pdf -interaction=nonstopmode -file-line-error
+
+      - name: Inspect PDF metadata and build warnings
+        run: |
+          sudo apt-get update && sudo apt-get install -y --no-install-recommends poppler-utils
+          pdfinfo main.pdf
+          echo "=== Checking enumitem / microtype / undefined-ref warnings ==="
+          ! grep -E "Package enumitem Warning|Package microtype Warning|LaTeX Warning: Reference .* undefined|LaTeX Warning: There were undefined references" main.log
+          mv main.pdf From_Formulas_to_Programs.pdf
+
+      - name: Upload built book PDF artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: From_Formulas_to_Programs
+          path: From_Formulas_to_Programs.pdf

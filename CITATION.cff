@@ -2,8 +2,8 @@ cff-version: 1.2.0
 message: "If you use this material, please cite it as below."
 type: software
 title: "From Formulas to Programs: How Engineers Compute in Python, Fortran, C, MATLAB and More"
-version: 1.0.1
-date-released: 2026-11-18
+version: 1.0.2
+date-released: 2026-12-09
 authors:
   - family-names: Wang
     given-names: Yanwei
@@ -25,10 +25,8 @@ keywords:
   - numerical methods
 abstract: >-
   Reading notes for ENG 101 Programming for Engineers at Nazarbayev
-  University. A 216-page book that introduces the programming languages an
-  engineer meets (Python, Fortran, C, C++, C#, Java, JavaScript, MATLAB, the
-  Wolfram Language, R, Julia and others), with every complete example program
-  provided as a file together with its real output. The same small
-  engineering problem, a falling body with air drag solved by the Euler
-  method, is programmed in every language, and three numerical tasks are
-  compared side by side in thirteen languages.
+  University. An introductory engineering computing book covering Python,
+  Fortran, C, C++, C#, Java, JavaScript, MATLAB, the Wolfram Language, R,
+  Julia and specialist engineering languages, with every complete example
+  program provided as a file alongside automated verification scripts,
+  regression tests, and an executed companion Jupyter notebook.

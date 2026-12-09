@@ -2,6 +2,7 @@
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.Locale;
 import java.util.function.DoubleUnaryOperator;
 
 public class Rosetta {
@@ -25,15 +26,21 @@ public class Rosetta {
 
     public static void main(String[] args) throws IOException {
         Result r = newton(x -> x * x * x - 2 * x - 5, x -> 3 * x * x - 2, 2.0);
-        System.out.printf("Newton:     root = %.15f (%d iterations)%n", r.root(), r.iters());
-        System.out.printf("Trapezoid:  integral = %.15f (n = 100)%n",
+        System.out.printf(Locale.ROOT, "Newton:     root = %.15f (%d iterations)%n", r.root(), r.iters());
+        System.out.printf(Locale.ROOT, "Trapezoid:  integral = %.15f (n = 100)%n",
                           trapezoid(Math::sin, 0.0, Math.PI, 100));
 
         double[] data = Files.readAllLines(Path.of("yield.txt")).stream()
                 .filter(s -> !s.isBlank()).mapToDouble(Double::parseDouble).toArray();
+        if (data.length < 2) {
+            throw new IllegalArgumentException("yield.txt: need at least 2 observations");
+        }
+        for (double v : data) {
+            if (!Double.isFinite(v)) throw new IllegalArgumentException("non-finite value in yield.txt");
+        }
         double mean = java.util.Arrays.stream(data).average().orElseThrow();
         double ss = java.util.Arrays.stream(data).map(x -> (x - mean) * (x - mean)).sum();
-        System.out.printf("Statistics: n = %d, mean = %.3f, std = %.3f%n",
+        System.out.printf(Locale.ROOT, "Statistics: n = %d, mean = %.3f, std = %.3f%n",
                           data.length, mean, Math.sqrt(ss / (data.length - 1)));
     }
 }

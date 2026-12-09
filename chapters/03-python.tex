@@ -30,6 +30,16 @@ chapters because it is the reference point for all of them: when a later chapter
 
 \LearningOutcomes{Write scripts that use variables, decisions, loops, collections and functions; read and write data files; handle errors with exceptions; organise related data and functions in a class; compute with NumPy arrays instead of loops; plot results with Matplotlib; call SciPy and pandas for standard numerical and data tasks; and debug and test your own code.}
 
+\begin{readerroute}
+This chapter has 23 sections. On a first pass, follow the five-step core path:
+translate a formula (Sections~3.2--3.5), write a loop and compare it with a known answer
+(Sections~3.6--3.9), read a file and handle errors (Sections~3.11--3.12), change a
+parameter in \file{drag.py}, and run your first automated test (Section~3.20). Revisit
+the application and library sections --- classes (Section~3.13), NumPy (Section~3.14),
+Matplotlib (Section~3.15), SciPy (Section~3.16), molecular dynamics (Section~3.17),
+pandas (Section~3.18) and SymPy (Section~3.19) --- as those topics appear in labs.
+\end{readerroute}
+
 \section{Why Python?}
 
 \begin{history}
@@ -88,7 +98,7 @@ prompt \code{>>>} appears, and every line you type is executed immediately:
 5
 >>> import math
 >>> math.sqrt(80 * 9.81 / 0.25)
-56.02856414093976
+56.02856414365801
 \end{lstlisting}
 This is perfect for quick calculations and for trying out an idea.
 
@@ -228,7 +238,7 @@ For output, use \term{f-strings} (formatted string literals). Put an \code{f} be
 quote and write expressions in braces. After a colon you can give a \term{format
 specification}:
 \begin{lstlisting}[language=Python]
-v = 56.02856414093976
+v = 56.02856414365801
 print(f"Terminal velocity: {v} m/s")       # all digits
 print(f"Terminal velocity: {v:.2f} m/s")   # 2 decimals: 56.03
 print(f"{v:10.3f}|")                       # width 10:      56.029|
@@ -409,22 +419,9 @@ for removing repeated values: \code{set([1, 2, 2, 3])} is \code{\{1, 2, 3\}}.
 
 A \term{function} packages a calculation under a name so that it can be reused and
 tested. It is defined with \code{def}, takes \term{parameters}, and returns a result with
-\code{return}:
-\begin{lstlisting}[language=Python]
-import math
-
-def terminal_velocity(m, c, g=9.81):
-    """Terminal velocity (m/s) of a falling body with quadratic drag.
-
-    m : mass in kg
-    c : drag coefficient in kg/m
-    g : gravitational acceleration in m/s^2 (default 9.81)
-    """
-    return math.sqrt(m * g / c)
-
-print(terminal_velocity(80.0, 0.25))          # 56.02856414093976
-print(terminal_velocity(80.0, 0.25, g=1.62))  # on the Moon (if it had air)
-\end{lstlisting}
+\code{return}. Saving reusable functions in their own file (here \file{drag\_lib.py}) lets
+other scripts and tests import them:
+\codefile{Python}{python/drag_lib.py}{a reusable function module}
 The string in triple quotes directly after the \code{def} line is a \term{docstring}. It
 documents the function and is shown by \code{help(terminal\_velocity)} and by IDEs. Always
 state the units of physical inputs and outputs.
@@ -607,8 +604,12 @@ Darcy--Weisbach equation
 \[
 \Delta p = f_D\,\frac{L}{D}\,\frac{\rho v^2}{2},
 \]
-where the Darcy friction factor $f_D$ is $64/\mathrm{Re}$ for laminar flow and is given by
-the Swamee--Jain approximation of the Colebrook equation for turbulent flow.
+where the Darcy friction factor $f_D$ is $64/\mathrm{Re}$ for laminar flow
+($\mathrm{Re} < 2300$) and is given by the Swamee--Jain approximation of the Colebrook
+equation for turbulent flow ($\mathrm{Re} \ge 4000$). This teaching class assumes forward
+flow ($Q \ge 0$), returns zero pressure drop directly at $Q = 0$, and warns while linearly
+interpolating $f_D$ across the uncertain transitional band ($2300 \le \mathrm{Re} < 4000$)
+rather than jumping discontinuously at $\mathrm{Re} = 2300$.
 \codefile{Python}{python/pipe_flow.py}{a class for pipes}
 \outfile{python/pipe_flow.out}
 The class keeps everything about a pipe in one place, and the loop at the bottom reads
@@ -735,9 +736,12 @@ The following program evaluates the polynomial $3x^2 + 2x + 1$ at one million po
 with a \py loop and then with one NumPy expression:
 \codefile{Python}{python/numpy_speed.py}{loop versus vectorised code}
 \outfile[title={\footnotesize\sffamily\color{muted}Output (times depend on your computer)}]{python/numpy_speed.out}
-The vectorised version is typically 20 to 100 times faster, because the loop over the
-million elements runs in compiled C code instead of the \py interpreter. This is the most
-important performance rule for \py, MATLAB and R: \emph{let the library do the loops}.
+The vectorised version is typically 10 to 50 times faster (depending on hardware and array
+size), because the loop over the million elements runs in compiled C code instead of the
+\py interpreter. Notice that \code{x.tolist()} converts the array to built-in \py
+\code{float} objects before the timed loop (using \code{list(x)} would leave slower NumPy
+scalars inside the list). This is the most important performance rule for \py, MATLAB and
+R: \emph{let the library do the loops}.
 When an algorithm cannot be vectorised (for example a time-stepping loop where each step
 depends on the previous one), you can use a compiler such as \textbf{Numba}, which
 translates a decorated \py function into machine code, or write the inner loop in C,
@@ -940,21 +944,17 @@ They are also excellent documentation.
 \subsection*{A test compares a result with an answer you already know}
 
 A program you have not tested is a program you should not trust. The simplest test
-compares a computed result with a known answer:
-\begin{lstlisting}[language=Python]
-# test_drag.py -- run with:  pytest
-import math
-from drag_lib import terminal_velocity
-
-def test_terminal_velocity():
-    assert math.isclose(terminal_velocity(80.0, 0.25), 56.0285641, rel_tol=1e-7)
-
-def test_terminal_velocity_scales_with_sqrt_mass():
-    v1 = terminal_velocity(80.0, 0.25)
-    v4 = terminal_velocity(320.0, 0.25)
-    assert math.isclose(v4, 2 * v1)
+compares a computed result with a known answer. Both \file{drag\_lib.py} (above) and the
+test file below are in \file{code/python/}:
+\codefile{Python}{python/test_drag.py}{unit tests with pytest}
+Install \code{pytest} (included in \file{requirements.txt}, or run
+\code{pip install pytest}) and run it from the \file{code/python/} folder:
+\begin{lstlisting}[style=shell]
+$ cd code/python
+$ pytest
 \end{lstlisting}
-The \code{pytest} tool finds functions whose names start with \code{test\_} and runs them.
+The \code{pytest} tool finds functions whose names start with \code{test\_} and runs them
+(here collecting and passing both tests).
 Good tests use exact solutions, limiting cases, conservation laws (as in the MD example)
 and \emph{scaling} relations like the second test above.
 

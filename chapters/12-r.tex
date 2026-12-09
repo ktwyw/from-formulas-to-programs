@@ -173,9 +173,10 @@ whether the two materials differ, fits a linear model and saves a box plot.
 A few lines of R gave a statistical answer to a typical engineering question (here for
 our invented data set). The Welch
 t-test shows that the mean yield strengths of the two materials differ significantly
-($p < 0.001$). The linear model shows that, within the tested range, the small variations
-in specimen diameter explain none of the scatter in the aluminium results ($R^2 \approx 0$):
-the scatter is material variability, not a measurement artefact. Notice the
+($t = -4.33$, $p < 0.001$). Within this synthetic aluminium dataset, specimen diameter
+has little observed linear association with yield strength ($R^2 \approx 0.0004$,
+$p = 0.96$). Repeat measurements on the same specimens would be needed to separate
+material variability from measurement error. Notice the
 \term{formula} notation \code{yield\_MPa \textasciitilde\ material}: ``yield strength
 explained by material''. The same notation is used for t-tests, analysis of variance
 (\code{aov}), linear and nonlinear regression (\code{lm}, \code{nls}), generalised linear

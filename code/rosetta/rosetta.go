@@ -41,12 +41,25 @@ func main() {
 
 	text, err := os.ReadFile("yield.txt")
 	if err != nil {
-		panic(err)
+		fmt.Fprintf(os.Stderr, "cannot read yield.txt: %v\n", err)
+		os.Exit(1)
 	}
 	var data []float64
-	for _, field := range strings.Fields(string(text)) {
-		v, _ := strconv.ParseFloat(field, 64)
+	for lineNo, raw := range strings.Split(string(text), "\n") {
+		line := strings.TrimSpace(raw)
+		if line == "" {
+			continue
+		}
+		v, err := strconv.ParseFloat(line, 64)
+		if err != nil || math.IsNaN(v) || math.IsInf(v, 0) {
+			fmt.Fprintf(os.Stderr, "yield.txt:%d: invalid number %q\n", lineNo+1, line)
+			os.Exit(1)
+		}
 		data = append(data, v)
+	}
+	if len(data) < 2 {
+		fmt.Fprintf(os.Stderr, "yield.txt: need at least 2 observations (got %d)\n", len(data))
+		os.Exit(1)
 	}
 	sum := 0.0
 	for _, v := range data {

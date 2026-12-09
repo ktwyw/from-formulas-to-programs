@@ -241,29 +241,16 @@ like mathematical case distinctions.
 Here is the Euler method written in the functional style. \code{NestList[f, x0, n]} applies
 \code{f} repeatedly and returns the list $\{x_0, f(x_0), f(f(x_0)), \ldots\}$ --- exactly the
 sequence of Euler updates:
-\begin{lstlisting}[language=Mathematica,style=numbered]
-(* Falling object with quadratic drag: explicit Euler method *)
-m = 80.; c = 0.25; g = 9.81; dt = 0.5; tEnd = 20.;
-nSteps = Round[tEnd/dt];
-vt = Sqrt[m g/c];
-
-eulerStep[v_] := v + dt (g - c/m v^2);
-vEuler = NestList[eulerStep, 0., nSteps];   (* {v0, v1, ..., v40} *)
-times  = Range[0., tEnd, dt];
-vExact = vt Tanh[g times/vt];               (* listable: works on the whole list *)
-
-table = Transpose[{times, vEuler, vExact, vEuler - vExact}][[1 ;; -1 ;; 4]];
-Print[TableForm[table, TableHeadings -> {None, {"t (s)", "v_Euler", "v_exact", "error"}}]]
-Print["Terminal velocity: ", NumberForm[vt, {6, 4}], " m/s"]
-\end{lstlisting}
-Run in a Mathematica notebook, the program prints:
-\outfile[title={\footnotesize\sffamily\color{muted}Output (Mathematica notebook)}]{wolfram/drag.out}
+\codefile{Mathematica}{wolfram/drag.wl}{Euler solution of the drag equation}
+Run in a Mathematica notebook or with \code{wolframscript -file drag.wl}, the program prints:
+\outfile[title={\footnotesize\sffamily\color{muted}Output (Mathematica / WolframScript)}]{wolfram/drag.out}
 The numbers agree with the tables of the other chapters to all the digits shown. Only
 the appearance differs: by default the Wolfram Language shows six significant digits,
 drops trailing zeros, and writes a whole number such as 2 as \code{2.} to mark it as a
-decimal (not exact) value. The table is wrapped in
-\code{Print} so that it also appears when the file is run as a script with
-\code{wolframscript}; in a notebook, \code{TableForm} alone would be displayed. Note \code{[[1 ;; -1 ;; 4]]}, the
+decimal (not exact) value. Wrapping \code{TableForm} and \code{NumberForm} in
+\code{Print[ToString[..., OutputForm]]} renders the formatted table cleanly when run from
+the command line with \code{wolframscript} (otherwise \code{wolframscript} prints raw
+\code{InputForm} expressions such as \code{TableForm[\{\{...\}\}]}). Note \code{[[1 ;; -1 ;; 4]]}, the
 Wolfram Language's slice notation (start, end, step), and that the arithmetic on
 \code{times} is applied element-wise automatically because \code{Tanh} and \code{*} are
 \emph{listable}. A procedural version with \code{Do} or \code{For} loops is also possible,

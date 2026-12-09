@@ -58,9 +58,11 @@ end module tasks
 
 program rosetta
     use tasks
+    use, intrinsic :: ieee_arithmetic, only: ieee_is_finite
     implicit none
-    real(dp) :: x, data(1000), mean, std
-    integer :: iters, n, u, ios
+    real(dp) :: x, val, mean, m2, delta, std
+    integer :: iters, n, u, ios, pios, eios
+    character(len=256) :: line, extra
 
     x = 2.0_dp
     call newton(cubic, dcubic, x, iters)
@@ -68,15 +70,27 @@ program rosetta
     print '(a, f17.15, a)', 'Trapezoid:  integral = ', &
           trapezoid(mysin, 0.0_dp, acos(-1.0_dp), 100), ' (n = 100)'
 
-    open(newunit=u, file='yield.txt', status='old', action='read')
+    open(newunit=u, file='yield.txt', status='old', action='read', iostat=ios)
+    if (ios /= 0) error stop "cannot open yield.txt"
     n = 0
+    mean = 0.0_dp
+    m2 = 0.0_dp
     do
-        read(u, *, iostat=ios) data(n + 1)
-        if (ios /= 0) exit
+        read(u, '(a)', iostat=ios) line
+        if (is_iostat_end(ios)) exit
+        if (ios /= 0) error stop "error reading yield.txt"
+        if (len_trim(line) == 0) cycle
+        read(line, *, iostat=pios) val
+        if (pios /= 0 .or. .not. ieee_is_finite(val)) error stop "invalid number in yield.txt"
+        read(line, *, iostat=eios) val, extra
+        if (eios == 0) error stop "unexpected extra token in yield.txt"
         n = n + 1
+        delta = val - mean
+        mean = mean + delta / real(n, dp)
+        m2 = m2 + delta * (val - mean)
     end do
     close(u)
-    mean = sum(data(1:n)) / n
-    std = sqrt(sum((data(1:n) - mean)**2) / (n - 1))
+    if (n < 2) error stop "need at least 2 observations"
+    std = sqrt(m2 / real(n - 1, dp))
     print '(a, i0, a, f0.3, a, f0.3)', 'Statistics: n = ', n, ', mean = ', mean, ', std = ', std
 end program rosetta

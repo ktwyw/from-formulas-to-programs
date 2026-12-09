@@ -69,7 +69,7 @@ julia> 2 + 3
 5
 
 julia> sqrt(80 * 9.81 / 0.25)
-56.02856414093976
+56.02856414365801
 \end{lstlisting}
 The REPL has helpful modes: type \code{?} for help on a function, \code{]} for the package
 manager (e.g.\ \code{] add Plots}), and \code{;} for a shell.
@@ -137,9 +137,9 @@ into a single loop without temporary arrays, which makes it very fast.
 $ julia drag.jl
 \end{lstlisting}
 \outfile[title={\footnotesize\sffamily\color{muted}Output (Julia 1.13)}]{julia/drag.out}
-The output is identical, character for character, to the table of the \py, C and
-Fortran chapters: the program performs the same double-precision operations in the same
-order. The function \code{euler} is generic: it takes
+The output matches the \py and C tables character for character, and agrees with Fortran in
+all eleven numerical rows (Fortran prints uppercase \code{E} in scientific notation): the
+program performs the same double-precision operations in the same order. The function \code{euler} is generic: it takes
 the right-hand side \code{f} as an argument, like SciPy's solvers. \code{@printf} is a
 \term{macro} (macros start with \code{@}); it generates fast formatting code at compile
 time. The \code{const} declarations tell the compiler that these global values will not
@@ -172,28 +172,7 @@ scripts started thousands of times.
 
 You can define your own types with \code{struct} and give a function different methods
 for different argument types:
-\begin{lstlisting}[language=Julia]
-abstract type Section end
-
-struct Rectangle <: Section     # <: means "is a subtype of"
-    b::Float64
-    h::Float64
-end
-
-struct Circle <: Section
-    d::Float64
-end
-
-area(s::Rectangle) = s.b * s.h
-area(s::Circle)    = π * s.d^2 / 4
-second_moment(s::Rectangle) = s.b * s.h^3 / 12
-second_moment(s::Circle)    = π * s.d^4 / 64
-
-sections = [Rectangle(0.05, 0.10), Circle(0.08)]
-for s in sections
-    println(typeof(s), ": A = ", area(s), ", I = ", second_moment(s))
-end
-\end{lstlisting}
+\codefile{Julia}{julia/sections.jl}{types and multiple dispatch}
 \outfile[title={\footnotesize\sffamily\color{muted}Output (Julia 1.13)}]{julia/sections.out}
 The numbers agree with the C++ program of Chapter~\ref{ch:cpp}. \code{println} shows
 every significant digit, so the rounding error of Section~\ref{sec:floatingpoint} becomes

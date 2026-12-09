@@ -24,8 +24,10 @@ def exact_speed(t):
     return vt * math.tanh(g * t / vt)
 
 
-# Time stepping
+# Time stepping (dt must divide t_end evenly)
 n_steps = round(t_end / dt)
+if not math.isclose(n_steps * dt, t_end, rel_tol=1e-9, abs_tol=1e-12):
+    raise ValueError(f"dt={dt} does not divide t_end={t_end} evenly")
 t = [0.0] * (n_steps + 1)
 v = [0.0] * (n_steps + 1)
 for n in range(n_steps):

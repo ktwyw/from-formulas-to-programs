@@ -9,5 +9,5 @@ times  = Range[0., tEnd, dt];
 vExact = vt Tanh[g times/vt];               (* listable: works on the whole list *)
 
 table = Transpose[{times, vEuler, vExact, vEuler - vExact}][[1 ;; -1 ;; 4]];
-Print[TableForm[table, TableHeadings -> {None, {"t (s)", "v_Euler", "v_exact", "error"}}]]
-Print["Terminal velocity: ", NumberForm[vt, {6, 4}], " m/s"]
+Print[ToString[TableForm[table, TableHeadings -> {None, {"t (s)", "v_Euler", "v_exact", "error"}}], OutputForm]]
+Print["Terminal velocity: ", ToString[NumberForm[vt, {Infinity, 4}, NumberPadding -> {"", "0"}], OutputForm], " m/s"]

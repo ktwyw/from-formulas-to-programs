@@ -270,24 +270,34 @@ Never test whether two computed floating-point numbers are \emph{exactly} equal.
 whether they are close, with a tolerance that makes sense for your problem:
 \begin{lstlisting}[language=Python]
 import math
-math.isclose(0.1 + 0.2, 0.3)                 # True (relative tolerance 1e-9)
-abs(a - b) <= 1e-12 * max(abs(a), abs(b))    # the same idea by hand
+math.isclose(0.1 + 0.2, 0.3)                  # True (relative tolerance 1e-9)
+math.isclose(1e-14, 0.0)                      # False! relative tol fails near zero
+math.isclose(1e-14, 0.0, abs_tol=1e-9)        # True (e.g. force residual < 1 nN)
+abs(a - b) <= max(1e-12 * max(abs(a), abs(b)), 1e-12)  # combined check by hand
 \end{lstlisting}
-Every language has an equivalent: \code{numpy.isclose}, \code{all.equal} in R,
-\code{isapprox} (or \code{a $\approx$ b}) in Julia, and \code{abs(a-b) < tol} in C,
-Fortran and MATLAB.
+Relative tolerance alone cannot accept a tiny non-zero residual against \code{0.0}; when
+comparing with zero, always specify a physically justified \code{abs\_tol} in the units of
+the quantity. Every language has an equivalent: \code{numpy.isclose}, \code{all.equal} in
+R, \code{isapprox} (or \code{a $\approx$ b}) in Julia, and explicit bounds in C, Fortran
+and MATLAB.
 \end{pitfall}
 
 \subsection*{Machine epsilon sets the best possible precision}
 
 The gap between $1$ and the next larger double is called \term{machine epsilon},
-$\varepsilon = 2^{-52} \approx 2.22\times10^{-16}$. It sets the best relative precision you
-can hope for. Adding a number smaller than about $\varepsilon x$ to $x$ has no effect:
+$\varepsilon = 2^{-52} \approx 2.22\times10^{-16}$. It sets the local spacing of
+representable doubles near $1$ (and scales proportionally to $|x|$ elsewhere). Under
+round-to-nearest-even arithmetic, an increment larger than $\tfrac{1}{2}\varepsilon$
+advances $1$ to $1 + \varepsilon$, whereas an increment smaller than
+$\tfrac{1}{2}\varepsilon$ rounds back to $1$:
 \begin{lstlisting}[language=Python]
 >>> import sys
->>> sys.float_info.epsilon
-2.220446049250313e-16
->>> 1e16 + 1 - 1e16
+>>> eps = sys.float_info.epsilon   # 2.220446049250313e-16
+>>> (1.0 + 0.75 * eps) == 1.0      # False: rounds up to 1.0 + eps
+False
+>>> (1.0 + 0.25 * eps) == 1.0      # True: below half-spacing threshold
+True
+>>> 1e16 + 1 - 1e16                # at 1e16, spacing is 2.0 (> 1)
 0.0
 \end{lstlisting}
 
@@ -309,22 +319,36 @@ loses every significant digit. The identity $1-\cos x = 2\sin^2(x/2)$ avoids the
 subtraction. Numerical analysts spend careers on such rewrites; libraries such as
 \code{math.expm1} and \code{math.log1p} exist for the same reason.
 
-\subsection*{Infinity and not-a-number spread silently}
+\subsection*{Infinity, not-a-number and runtime error policies}
 
-IEEE arithmetic does not stop on errors. Instead it produces special values:
-\code{inf} (infinity, e.g.\ $1.0/0.0$ in C or NumPy), \code{-inf}, and \code{nan} (``not
-a number'', e.g.\ $0.0/0.0$ or $\sqrt{-1}$). A \code{nan} spreads through every
-calculation it touches, and \code{nan == nan} is \code{False}. If a simulation suddenly
-prints \code{nan}, something earlier divided by zero or overflowed --- often because the
-time step was too large.
+IEEE~754 defines special values for invalid or overflowing operations: \code{inf}
+(infinity), \code{-inf}, and \code{nan} (``not a number'', with \code{nan == nan} always
+\code{False}). Whether a program stops with an exception or silently propagates
+\code{inf}/\code{nan} depends on the runtime context:
+\begin{lstlisting}[language=Python]
+# Plain Python scalars raise exceptions immediately:
+1.0 / 0.0                      # raises ZeroDivisionError
+math.sqrt(-1.0)                # raises ValueError
+
+# NumPy array arithmetic warns (by default) and propagates IEEE values:
+np.array([1.0]) / 0.0          # RuntimeWarning -> array([inf])
+np.sqrt(np.array([-1.0]))      # RuntimeWarning -> array([nan])
+\end{lstlisting}
+In C, Fortran and NumPy arrays, a \code{nan} spreads silently through every subsequent
+step. Always inspect both runtime warnings and numerical values before trusting a
+simulation --- if a run prints \code{nan}, an earlier step divided by zero or overflowed,
+often because the time step was too large.
 
 \begin{engnote}
 Single precision (\code{float32}) has only about 7 significant digits. That is enough
 for a measured temperature, and GPUs process single (and even half) precision much faster
-than double, which is why machine-learning code uses it. But when a simulation adds many
-small increments to a large total (a long time integration, a large sum of forces), 7
-digits can be far too few. If results change when you switch from \code{float32} to
-\code{float64}, believe the \code{float64} results.
+than double, which is why machine-learning code uses it. When a simulation adds many
+small increments to a large total, 7 digits can be far too few. Treat a change of
+precision from \code{float32} to \code{float64} as a \emph{diagnostic}, not as proof that
+\code{float64} is right: as the $(1 - \cos x)/x^2$ example above shows, double precision
+can still suffer complete cancellation. Whenever two precisions disagree, verify the
+result against an analytical limit, a numerically stable reformulation, or a
+higher-precision reference.
 \end{engnote}
 
 \section{Text: characters and Unicode}

@@ -21,6 +21,10 @@ def trapezoid(f, a, b, n):
 
 def mean_std(x):
     n = len(x)
+    if n < 2:
+        raise ValueError(f"need at least 2 observations (got {n})")
+    if not all(math.isfinite(xi) for xi in x):
+        raise ValueError("observations must be finite numbers")
     mean = sum(x) / n
     var = sum((xi - mean) ** 2 for xi in x) / (n - 1)
     return mean, math.sqrt(var)
@@ -29,7 +33,7 @@ def mean_std(x):
 root, iters = newton(lambda x: x**3 - 2*x - 5, lambda x: 3*x**2 - 2, 2.0)
 print(f"Newton:     root = {root:.15f} ({iters} iterations)")
 print(f"Trapezoid:  integral = {trapezoid(math.sin, 0.0, math.pi, 100):.15f} (n = 100)")
-with open("yield.txt") as f:
+with open("yield.txt", encoding="utf-8") as f:
     data = [float(line) for line in f if line.strip()]
 m, s = mean_std(data)
 print(f"Statistics: n = {len(data)}, mean = {m:.3f}, std = {s:.3f}")

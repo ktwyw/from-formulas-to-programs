@@ -17,4 +17,7 @@ I = h * (sum(sin(xs)) - 0.5*(sin(xs(1)) + sin(xs(end))));
 fprintf('Trapezoid:  integral = %.15f (n = %d)\n', I, n);   % or trapz(xs, sin(xs))
 
 data = load('yield.txt');
+if numel(data) < 2 || any(~isfinite(data))
+    error('yield.txt: need at least 2 finite observations');
+end
 fprintf('Statistics: n = %d, mean = %.3f, std = %.3f\n', numel(data), mean(data), std(data));

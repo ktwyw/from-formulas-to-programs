@@ -51,7 +51,11 @@ programming language is and how languages differ. Chapter~\ref{ch:howcoderuns} e
 code is turned into something a computer can execute, and how numbers are stored. Both
 prepare you for everything that follows.
 \par\textbf{Study \py carefully (Chapter 3).} Chapter~\ref{ch:python} is the longest
-chapter and follows the order of topics in the course. Use it to revise.
+chapter and follows the order of topics in the course. On a first pass, focus on the core
+route --- translating a formula, loops and functions, file input, changing a parameter and
+writing a test (Sections~3.2--3.12 and~3.20) --- and treat the application and library
+sections (classes, NumPy, Matplotlib, SciPy, pandas and molecular dynamics,
+Sections~3.13--3.19) as modules to revisit as those labs arrive.
 \par\textbf{Read the other language chapters for orientation (Chapters 4--14).} You do not
 need to memorise their syntax. Read each one with a question in mind: \emph{how is this
 language different from \py, and why?} The exercises can be done with free tools.
@@ -65,15 +69,12 @@ and all of them are in the \file{code} folder of the repository named at the end
 guide.
 
 \section*{Read the page}
-A complete program is printed with its file name and with line numbers:
-\begin{lstlisting}[language=Python,style=numbered,title={\footnotesize\sffamily\bfseries\color{accent}\texttt{python/hello.py}\normalfont\sffamily\color{muted}\enspace a first script}]
-print("Hello, engineers!")
-\end{lstlisting}
+A complete program is printed directly from its distributed file, with its file name and
+with line numbers:
+\codefile{Python}{python/hello.py}{a first script}
 What the program prints follows on a pale blue panel with a blue bar at the left. It is
-the real output of the program, not a retyped copy:
-\begin{lstlisting}[style=output,title={\footnotesize\sffamily\color{muted}Output}]
-Hello, engineers!
-\end{lstlisting}
+the stored output of a real run, not a retyped copy:
+\outfile{python/hello.out}
 Commands that you type into a terminal (the ``command line'') are shown on a dark panel.
 The \texttt{\$} sign is the prompt; do not type it.
 \begin{lstlisting}[style=shell]
@@ -165,18 +166,21 @@ terminal velocity. Every language chapter reproduces this calculation.}
 
 \section*{About these notes}
 Reading notes for ENG 101 Programming for Engineers (6 ECTS), Nazarbayev University, Fall
-2026. Version 1.0.1, 18 November 2026; corrections are
+2026. Version 1.0.2, 9 December 2026; corrections are
 listed in the file \file{ERRATA.md} of the repository. \copyright\ 2026 Yanwei Wang. The notes are provided to students of ENG 101 for study.
 MATLAB examples were tested in GNU Octave, which runs the same core language, and the
-C\# examples with the Mono compiler. The Wolfram Language programs were run in
-Mathematica and the Julia programs in Julia 1.13. Only the short fragments in
-Chapter~\ref{ch:others} (VBA, Structured Text, Verilog, VHDL, Modelica, G-code), which need
-special tools, were checked by hand and were not run. The data files used in the examples
-contain invented teaching values, not measurements. All programs, data files and the
-source of these notes are at \url{https://github.com/ktwyw/from-formulas-to-programs};
-the script \file{tools/check\_examples.py} there re-runs every program and compares its
-output with the output printed in these notes. Contact:
-\texttt{yanwei.wang@nu.edu.kz}; ORCID 0000-0002-8488-9833.
+C\# examples with the Mono compiler (see the installation guide at the back for both .NET
+and Mono routes). The Wolfram Language programs were verified in Mathematica and
+WolframScript 1.14, and the Julia programs in Julia 1.13. Only the eight short fragments
+in \file{code/others/} (VBA, Structured Text, Verilog, VHDL, Modelica, G-code, Arduino,
+TypeScript), which need special tools, were checked by hand and were not executed. The data
+files used in the examples contain invented teaching values, not measurements. All named
+programs, data files, tests and the source of these notes are at
+\url{https://github.com/ktwyw/from-formulas-to-programs}; every numbered file listing
+carrying a file name in its title bar is included directly from \file{code/} when the PDF
+is compiled, while unlabelled boxes are short inline snippets. The script
+\file{tools/check\_examples.py} re-runs the runnable examples, notebook and unit tests.
+Contact: \texttt{yanwei.wang@nu.edu.kz}; ORCID 0000-0002-8488-9833.
 
 \section*{Acknowledgements}
 These notes grew out of questions asked by ENG 101 students: \emph{``Why do we learn

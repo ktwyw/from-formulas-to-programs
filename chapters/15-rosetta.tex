@@ -65,9 +65,13 @@ deviation.
 \subsection*{C}
 \codefile{C}{rosetta/rosetta.c}{}
 A function pointer type (\code{typedef double (*func)(double)}) allows any function of
-the right signature, including the library's \code{sin}, to be passed. \code{newton}
-returns the iteration count, or $-1$ if it did not converge, and updates \code{x} through a
-pointer; \code{main} must test for that value, because C has no exceptions.
+the right signature, including the library's \code{sin}, to be passed. Using
+\code{acos(-1.0)} for $\pi$ keeps the code strictly standard ISO~C11 (since \code{M\_PI} is
+a POSIX extension). \code{newton} returns the iteration count, or $-1$ if it did not
+converge, and updates \code{x} through a pointer; \code{main} must test for that value,
+because C has no exceptions. Statistics are accumulated with Welford's streaming recurrence
+while validating every line, avoiding both fixed-array truncation and silent stops on
+malformed rows.
 
 \subsection*{C++}
 \codefile{C++}{rosetta/rosetta.cpp}{}
@@ -127,9 +131,11 @@ does not normally run in the folder of the file it was opened from, so the progr
 finds that folder (\code{\$InputFileName} when run as a script, \code{NotebookDirectory[]}
 in a notebook) and stops with a clear message if \code{yield.txt} is not there. Without
 this step the program prints a statistics line full of \code{\$Failed}, which is exactly
-what happened the first time it was run. The helper \code{fmt} sets the option
-\code{NumberPadding}, which keeps trailing zeros, so that the mean is printed as 276.850 and not
-as 276.85.
+what happened the first time it was run. The helper \code{fmt} wraps \code{NumberForm}
+(with \code{\{Infinity, d\}} and \code{NumberPadding}) in \code{ToString[..., OutputForm]},
+so that trailing zeros are kept (\code{276.850}, not \code{276.85}) and
+\code{wolframscript -file} prints plain formatted numbers rather than raw \code{InputForm}
+expressions.
 
 \section{When the answers differ}
 \label{sec:rosetta-diff}
@@ -137,18 +143,33 @@ as 276.85.
 Some programs printed slightly different numbers. The R version gave
 \lstinputlisting[style=output,linerange={2-2}]{code/rosetta/rosetta_r.out}
 which differs from the others in the 15th decimal place. The Wolfram Language version,
-which adds the terms with \code{Total}, printed the same \code{...443}. The reason is the
-way the 99 terms are added. The other programs add them one at a time in a loop, rounding
-after every addition, and floating-point addition is not associative
-(Section~\ref{sec:floatingpoint}). R's \code{sum} keeps extra digits while it adds, and
-\code{Total} also adds more carefully. \py's \code{math.fsum}, which adds the terms exactly
-and rounds only once at the end, gives \code{...443} as well, so here the careful sum is
-the more accurate one.
+which adds the terms with \code{Total}, printed the same \code{...443}, whereas the
+sequential loops in \py, C, Fortran, Julia and the other languages printed \code{...444}.
+Which value is closer to the \emph{exact discrete} trapezoidal rule? For $n$ equal panels,
+summing the exact sine values gives the closed form
+\[
+  T_n = \frac{\pi}{n}\cot\!\left(\frac{\pi}{2n}\right).
+\]
+At $n = 100$, evaluating $T_{100}$ to 30 digits gives
+$1.99983550388744350756822328024\ldots$, which rounds correctly to 15 decimal places as
+\textbf{\code{1.999835503887444}} --- not \code{...443}!
 
-The difference does not matter in practice. It is about $10^{-15}$, while the
-trapezoidal rule itself is in error by $1.6\times10^{-4}$. But it shows that two correct
-programs need not agree in the last digit, and that ``which is right?'' can have a precise
-answer if you know how each number was computed.
+Why did R, Wolfram \code{Total}, and \py's \code{math.fsum} print \code{...443} instead?
+Because floating-point evaluation involves \emph{three} distinct layers: (1)~the continuous
+integral $\int_0^\pi\sin x\,dx = 2$; (2)~its exact mathematical quadrature approximation
+$T_{100}$ (discretisation error $\approx 1.645\times10^{-4}$); and (3)~machine rounding in
+computing $h = \pi/100$, evaluating $\sin(ih)$, summing the 99 rounded samples, and
+multiplying by $h$. Summing the already-rounded \code{binary64} samples exactly with
+\code{math.fsum} and multiplying by \code{binary64} $h$ eliminates summation rounding error
+alone, landing $1.52\times10^{-16}$ below $T_{100}$ (\code{...443}), whereas the sequential
+loop happened to land $6.98\times10^{-17}$ above $T_{100}$ (\code{...444}) because sample
+and summation rounding partially cancelled. Removing one source of rounding error does not
+guarantee the nearest decimal to the exact discrete value when other rounding errors remain.
+
+The difference of $10^{-15}$ does not matter in practice beside the $1.6\times10^{-4}$
+discretisation error. But it shows that two correct programs need not agree in the last
+digit, and that judging ``which is more accurate?'' requires an independent higher-precision
+reference rather than assuming one summation routine always wins.
 
 The C\# program, run with the Mono runtime, printed
 \lstinputlisting[style=output]{code/rosetta/rosetta_cs.out}
@@ -190,63 +211,55 @@ Rust & x = A.lu().solve(\&b) \normalfont\textit{(nalgebra)}\\
 For comparison, here is Gaussian elimination with partial pivoting written by hand in \py.
 It is about twenty lines, and it is what the library routines do --- with many more
 refinements --- under the hood:
-\begin{lstlisting}[language=Python]
-def gauss_solve(A, b):
-    """Solve A x = b by Gaussian elimination with partial pivoting (lists of lists)."""
-    n = len(b)
-    M = [row[:] + [bi] for row, bi in zip(A, b)]      # augmented matrix (a copy)
-    for k in range(n):
-        p = max(range(k, n), key=lambda i: abs(M[i][k]))   # pivot row
-        M[k], M[p] = M[p], M[k]
-        for i in range(k + 1, n):
-            factor = M[i][k] / M[k][k]
-            for j in range(k, n + 1):
-                M[i][j] -= factor * M[k][j]
-    x = [0.0] * n
-    for i in range(n - 1, -1, -1):                    # back substitution
-        s = sum(M[i][j] * x[j] for j in range(i + 1, n))
-        x[i] = (M[i][n] - s) / M[i][i]
-    return x
-
-print(gauss_solve([[4, -2, 1], [-2, 4, -2], [1, -2, 4]], [11, -16, 17]))
-# [1.0, -2.0, 3.0]
-\end{lstlisting}
+\codefile{Python}{python/gauss_solve.py}{Gaussian elimination with partial pivoting}
+\outfile{python/gauss_solve.out}
 
 \section{How fast are they?}
 
 To compare speed, we ran the trapezoidal rule for $\int_0^\pi\sin x\,dx$ with
-$n = 10^7$ intervals --- ten million evaluations of $\sin$ in a simple loop --- in each
-language. Figure~\ref{fig:benchmark} shows the best of three runs.
+$n = 10^7$ intervals --- ten million evaluations of $\sin$ in a simple loop (numerical
+checksum \code{2.000000000000}) --- in each language. Figure~\ref{fig:benchmark} shows the
+best of three runs recorded in \file{code/bench/times.txt}; the exact source-to-bar mapping
+(13 source files for 14 bars, with \file{b.c} compiled as both C and C++) and build
+commands are documented in \file{code/bench/README.md}. Individual repetitions were not
+archived, so the chart illustrates ratios on one machine rather than statistical spreads.
 
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.85\linewidth]{figures/benchmark.pdf}
 \caption{Time to evaluate the trapezoidal rule with $n = 10^7$ intervals (best of three
-runs, one core of a 2.1~GHz Intel Xeon server, Linux). Blue bars: an explicit loop; gold bars: a
-vectorised expression. Versions: GCC/gfortran 13.3 with \code{-O2}, OpenJDK 21, Node.js
+runs, one core of a 2.1~GHz Intel Xeon server, Linux; see \file{code/bench/README.md} for
+build commands and checksum). Blue bars: an explicit loop; gold bars: a
+vectorised expression. Versions: GCC/gfortran 13.3 with \code{-O2} (\file{b.c} compiled for
+both C and C++), OpenJDK 21, Node.js
 22, Go 1.24, Rust 1.97, Mono 6.8, CPython 3.13 with NumPy 2.5, GNU Octave 8.4, R 4.3.
 Note the logarithmic scale.}
 \label{fig:benchmark}
 \end{figure}
 
-Several lessons can be read from the figure.
+Several observations can be read from the figure (bearing in mind that single-machine
+timings show \emph{ratios}; isolating JIT warm-up, math-library or allocation costs
+requires targeted micro-benchmarks):
 \begin{itemize}
-\item \textbf{The compiled languages are all about equally fast.} C, C++, Fortran and Rust
-  produce essentially the same machine code; Go is close behind. The run time is dominated
-  by the $10^7$ calls to $\sin$.
-\item \textbf{JIT compilation works.} JavaScript, a dynamic language, runs this loop
-  within about 25\% of C, thanks to the V8 JIT compiler. Java is slower here mainly because
-  its \code{Math.sin} guarantees a particular accuracy in software. The old Mono runtime is
-  much slower than modern .NET would be.
-\item \textbf{Interpreted loops are slow.} The pure-\py loop is about 15 times slower
-  than C, and the Octave loop about 400 times slower. (MATLAB's JIT engine runs such loops
-  much faster than Octave; the difference shows how much the implementation matters.)
-\item \textbf{Vectorisation recovers most of the speed.} NumPy and vectorised Octave
-  bring the interpreted languages to within a factor of 2--3 of C, at the cost of
-  allocating arrays of $10^7$ numbers (80~MB each).
-\item \textbf{R's loop is surprisingly fast} here because R compiles functions and loops
-  to bytecode; its vectorised version is not faster in this case because creating the large
-  arrays costs as much as the loop.
+\item \textbf{The compiled languages cluster closely.} C, C++, Fortran and Rust all ran in
+  $0.057$--$0.061\unit{s}$, with Go close behind at $0.070\unit{s}$, consistent with a
+  workload dominated by $10^7$ calls to $\sin$.
+\item \textbf{JIT-compiled runtimes vary substantially.} JavaScript ran within about 25\%
+  of C on Node.js/V8 ($1.25\times$), whereas Java ($0.20\unit{s}$) and the older Mono C\#
+  runtime ($0.41\unit{s}$) were slower in this measurement (possible factors include
+  math-library accuracy guarantees, JIT warm-up and runtime maturity; modern .NET is
+  expected to be markedly faster than Mono).
+\item \textbf{Interpreted loops are much slower.} On this run the pure-\py loop was about
+  $14.4\times$ slower than C, and the Octave loop about $400\times$ slower. (MATLAB's JIT
+  engine generally runs scalar loops much faster than GNU Octave, illustrating how much the
+  implementation matters.)
+\item \textbf{Vectorisation recovers much of the gap.} NumPy and vectorised Octave came
+  within a factor of 2--3 of C, trading extra memory for temporary arrays of $10^7$
+  doubles ($\approx 80\unit{MB}$ each).
+\item \textbf{R's loop and vectorised times were close} on this run ($0.3448\unit{s}$
+  vectorised vs.\ $0.3811\unit{s}$ loop, about $9.5\%$ faster without archived spread);
+  R's bytecode compiler speeds up scalar loops while large-array allocation adds overhead
+  to the vectorised form.
 \end{itemize}
 Two languages are missing or misrepresented in the figure. Julia was not installed on
 the computer used for the timings, so it is not shown; a compiled Julia loop is expected to
@@ -263,10 +276,12 @@ optimise --- and optimise the part that actually takes the time.
 Table~\ref{tab:syntax} collects the basic syntax of the main languages of these notes on
 one page. Use it as a quick reference when reading unfamiliar code.
 
-\begin{sidewaystable}
+\begin{landscape}
+\begin{table}[p]
 \centering
 \caption{Basic syntax compared. ``Index'' is the first array index; ``Block'' is how a block
-of code is delimited.}
+of code is delimited; ``Print'' shows an explicit script statement that prints \code{x} to
+three decimal places.}
 \label{tab:syntax}
 \small
 \setlength{\tabcolsep}{3pt}
@@ -278,7 +293,7 @@ of code is delimited.}
 Comment & \# text & ! text & // text & // text & // text\\
 Variable & x = 1.0 & real(dp) :: x & double x = 1.0; & double x = 1.0; & let x = 1.0;\\
 Constant & G = 9.81 & real, parameter :: & const double & final / const & const g = 9.81;\\
-Power & x**2 & x**2 & pow(x, 2) & Math.pow(x, 2) & x ** 2\\
+Power & x**2 & x**2 & pow(x, 2) & Math.pow / Math.Pow & x ** 2\\
 Int.\ division & 7 // 2 & 7 / 2 & 7 / 2 & 7 / 2 & Math.trunc(7/2)\\
 Not equal & != & /= & != & != & !==\\
 And / or & and, or & .and., .or. & \&\&, || & \&\&, || & \&\&, ||\\
@@ -289,7 +304,7 @@ Function & def f(x): & function f(x) & double f(double x) & static double f(doub
 Array & [1.0, 2.0] & [1.0, 2.0] & \{1.0, 2.0\} & \{1.0, 2.0\} & [1.0, 2.0]\\
 Index & 0 & 1 (any) & 0 & 0 & 0\\
 Length & len(a) & size(a) & (pass n) / a.size() & a.length / a.Length & a.length\\
-Print & print(f"\{x:.3f\}") & print \textquotesingle{}(f0.3)\textquotesingle{}, x & printf("\%.3f", x) & printf / \$"\{x:F3\}" & x.toFixed(3)\\
+Print & print(f"\{x:.3f\}") & print \textquotesingle{}(f0.3)\textquotesingle{}, x & printf("\%.3f", x) & printf / WriteLine(\$"\{x:F3\}") & console.log(x.toFixed(3))\\
 \midrule
  & \normalfont\bfseries MATLAB & \normalfont\bfseries R & \normalfont\bfseries Julia & \normalfont\bfseries Wolfram & \normalfont\bfseries Rust\\
 \midrule
@@ -307,10 +322,11 @@ Function & function y = f(x) & f <- function(x) & f(x) = ... & f[x\_] := ... & f
 Array & [1.0 2.0] & c(1.0, 2.0) & [1.0, 2.0] & \{1.0, 2.0\} & vec![1.0, 2.0]\\
 Index & 1 & 1 & 1 & 1 & 0\\
 Length & numel(a) & length(a) & length(a) & Length[a] & a.len()\\
-Print & fprintf(\textquotesingle{}\%.3f\textquotesingle{}, x) & sprintf("\%.3f", x) & @printf("\%.3f", x) & NumberForm[x, \{4,3\}] & println!("\{:.3\}", x)\\
+Print & fprintf(\textquotesingle{}\%.3f\textquotesingle{}, x) & cat(sprintf("\%.3f\textbackslash n", x)) & @printf("\%.3f", x) & Print[NumberForm[x, \{Infinity,3\}]] & println!("\{:.3\}", x)\\
 \bottomrule
 \end{tabular}}
-\end{sidewaystable}
+\end{table}
+\end{landscape}
 
 \begin{exercises}
 \item Choose two languages from this chapter that you have not used before. Install them

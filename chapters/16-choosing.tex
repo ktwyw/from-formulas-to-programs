@@ -106,13 +106,14 @@ files (\LaTeX\ reports, data-processing scripts, configuration). \textbf{Git} is
 standard tool; \textbf{GitHub}, \textbf{GitLab} and similar services host Git
 repositories online and support collaboration.
 \begin{lstlisting}[style=shell]
-$ git init                         # start tracking the current folder
+$ git init -b main                 # start tracking the current folder on branch main
 $ git add drag.py                  # stage a file for the next snapshot
 $ git commit -m "Euler solver for drag problem"   # record the snapshot
 $ git log --oneline                # list the history
 $ git diff                         # what changed since the last commit?
-$ git checkout -b smaller-dt       # create a branch to try an idea
-$ git push origin main             # upload to GitHub/GitLab
+$ git checkout -b smaller-dt       # create and switch to a branch to try an idea
+$ git remote add origin <repo-url> # connect to a remote repository (once per repo)
+$ git push -u origin smaller-dt    # push the new branch (or switch to main and push main)
 \end{lstlisting}
 Commit often, with messages that explain \emph{why} something changed. Never commit
 passwords or large generated data files. Graphical tools such as GitHub Desktop and the Git

@@ -1,4 +1,6 @@
 // Falling object with quadratic air drag, explicit Euler method.
+import java.util.Locale;
+
 public class Drag {
     static final double M = 80.0, C = 0.25, G = 9.81;   // SI units
     static final double DT = 0.5, T_END = 20.0;
@@ -22,11 +24,11 @@ public class Drag {
             t[n + 1] = (n + 1) * DT;
         }
 
-        System.out.printf("%6s %10s %10s %10s%n", "t (s)", "v_Euler", "v_exact", "error");
+        System.out.printf(Locale.ROOT, "%6s %10s %10s %10s%n", "t (s)", "v_Euler", "v_exact", "error");
         for (int n = 0; n <= nSteps; n += 4) {
             double ve = exactSpeed(t[n]);
-            System.out.printf("%6.1f %10.4f %10.4f %10.2e%n", t[n], v[n], ve, v[n] - ve);
+            System.out.printf(Locale.ROOT, "%6.1f %10.4f %10.4f %10.2e%n", t[n], v[n], ve, v[n] - ve);
         }
-        System.out.printf("Terminal velocity: %.4f m/s%n", Math.sqrt(M * G / C));
+        System.out.printf(Locale.ROOT, "Terminal velocity: %.4f m/s%n", Math.sqrt(M * G / C));
     }
 }

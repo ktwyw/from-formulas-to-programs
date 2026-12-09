@@ -18,5 +18,9 @@ r <- newton(function(x) x^3 - 2*x - 5, function(x) 3*x^2 - 2, 2.0)
 cat(sprintf("Newton:     root = %.15f (%d iterations)\n", r$root, r$iters))
 cat(sprintf("Trapezoid:  integral = %.15f (n = 100)\n", trapezoid(sin, 0, pi, 100)))
 
-data <- scan("yield.txt", quiet = TRUE)
+lines <- trimws(readLines("yield.txt", warn = FALSE))
+lines <- lines[nzchar(lines)]
+data <- suppressWarnings(as.numeric(lines))
+if (any(!is.finite(data))) stop("yield.txt contains a non-numeric entry")
+if (length(data) < 2) stop("yield.txt: need at least 2 observations")
 cat(sprintf("Statistics: n = %d, mean = %.3f, std = %.3f\n", length(data), mean(data), sd(data)))

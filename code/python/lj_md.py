@@ -39,6 +39,8 @@ for step in range(n_steps + 1):
     if step % 250 == 0:
         K = 0.5 * np.sum(vel**2)
         print(f"{step:5d} {K:9.4f} {U:11.4f} {K + U:9.4f}")
+    if step == n_steps:
+        break
     # velocity Verlet
     vel += 0.5 * dt * F
     pos += dt * vel

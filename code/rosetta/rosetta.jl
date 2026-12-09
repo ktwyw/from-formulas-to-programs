@@ -24,4 +24,6 @@ root, iters = newton(x -> x^3 - 2x - 5, x -> 3x^2 - 2, 2.0)
 @printf("Trapezoid:  integral = %.15f (n = 100)\n", trapezoid(sin, 0.0, π, 100))
 
 data = parse.(Float64, filter(!isempty, strip.(readlines("yield.txt"))))
+length(data) < 2 && error("yield.txt: need at least 2 observations")
+all(isfinite, data) || error("yield.txt contains a non-finite entry")
 @printf("Statistics: n = %d, mean = %.3f, std = %.3f\n", length(data), mean(data), std(data))

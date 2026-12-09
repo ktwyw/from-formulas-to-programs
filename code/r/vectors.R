@@ -11,5 +11,7 @@ y <- c(1.2, NA, 3.4)     # NA = "not available" (a missing measurement)
 mean(y)                  # NA: the result is unknown
 mean(y, na.rm = TRUE)    # 2.3: ignore missing values
 
-materials <- factor(c("steel", "Al", "steel", "Ti", "Al"))
+# Explicit level order avoids locale-dependent alphabetical sorting
+materials <- factor(c("steel", "Al", "steel", "Ti", "Al"),
+                    levels = c("Al", "Ti", "steel"))
 table(materials)         # counts per category

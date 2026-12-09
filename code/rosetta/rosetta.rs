@@ -26,7 +26,16 @@ fn main() {
              trapezoid(f64::sin, 0.0, std::f64::consts::PI, 100));
 
     let text = fs::read_to_string("yield.txt").expect("cannot read yield.txt");
-    let data: Vec<f64> = text.split_whitespace().map(|s| s.parse().unwrap()).collect();
+    let data: Vec<f64> = text.lines()
+        .map(str::trim)
+        .filter(|s| !s.is_empty())
+        .map(|s| {
+            let v: f64 = s.parse().expect("invalid number in yield.txt");
+            assert!(v.is_finite(), "non-finite number in yield.txt");
+            v
+        })
+        .collect();
+    assert!(data.len() >= 2, "yield.txt: need at least 2 observations");
     let n = data.len() as f64;
     let mean = data.iter().sum::<f64>() / n;
     let var = data.iter().map(|x| (x - mean).powi(2)).sum::<f64>() / (n - 1.0);

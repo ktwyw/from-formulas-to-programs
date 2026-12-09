@@ -1,4 +1,4 @@
-Python loop :    283.4 ms
-NumPy       :     10.8 ms
-Speed-up    :       26 x
+Python loop :    115.3 ms
+NumPy       :      7.8 ms
+Speed-up    :       15 x
 Same result : True

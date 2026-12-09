@@ -1,5 +1,6 @@
 // Reading a CSV file and querying it with LINQ.
 using System;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 
@@ -22,11 +23,15 @@ class Tensile
 {
     static void Main(string[] args)
     {
+        CultureInfo.CurrentCulture = CultureInfo.InvariantCulture;
         string path = args.Length > 0 ? args[0] : "../data/tensile.csv";
         var specimens = File.ReadLines(path)
             .Skip(1)                                   // skip the header line
             .Select(line => line.Split(','))
-            .Select(f => new Specimen(f[0], f[1], double.Parse(f[2]), double.Parse(f[3])))
+            .Select(f => new Specimen(
+                f[0], f[1],
+                double.Parse(f[2], CultureInfo.InvariantCulture),
+                double.Parse(f[3], CultureInfo.InvariantCulture)))
             .ToList();
 
         var summary = specimens

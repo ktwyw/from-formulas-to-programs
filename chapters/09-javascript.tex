@@ -69,23 +69,26 @@ an expression, like an f-string in \py.
 
 \section{The language in brief}
 
-\subsection*{Declare with \texttt{const} and \texttt{let}; every number is a double}
+\subsection*{Declare with \texttt{const} and \texttt{let}; ordinary numbers are doubles}
 
 Declare variables with \code{const} (cannot be reassigned) or \code{let} (can be
 reassigned). Prefer \code{const}; avoid the old keyword \code{var}, which has confusing
 scoping rules.
 \begin{lstlisting}[language=JavaScript]
-const g = 9.81;                 // number
-let n = 0;                      // number (there is no separate integer type)
+const g = 9.81;                 // Number (IEEE 754 binary64)
+let n = 0;                      // also a Number (ordinary integers are binary64)
 const fluid = "water";          // string
 const ok = true;                // boolean
 let x;                          // undefined (declared, no value yet)
 const nothing = null;           // deliberately empty
-const big = 2n ** 64n;          // BigInt: arbitrary-precision integer
-typeof g;                       // "number"
+const big = 2n ** 64n;          // BigInt: separate arbitrary-precision integer type
+typeof 1;                       // "number"
+typeof 1n;                      // "bigint"
 \end{lstlisting}
-All ordinary numbers are IEEE double-precision floats, so \code{7 / 2} is \code{3.5} and
-integers are exact only up to $2^{53}\approx 9\times10^{15}$. Mathematical functions live in
+All ordinary \code{Number} values are IEEE~754 double-precision floats (\code{binary64}),
+so \code{7 / 2} is \code{3.5} and ordinary integers are exact only up to
+$2^{53}\approx 9\times10^{15}$; \code{BigInt} is a separate integer primitive for exact
+large integers (which cannot be mixed directly with \code{Number} in arithmetic). Mathematical functions live in
 the \code{Math} object (\code{Math.sqrt}, \code{Math.exp}, \code{Math.sin},
 \code{Math.PI}, \ldots) and powers can be written \code{x ** 2}.
 
@@ -193,22 +196,7 @@ JavaScript with optional static types. A TypeScript compiler checks the types an
 removes them, producing ordinary JavaScript. Most large JavaScript projects --- including
 VS Code itself --- are now written in TypeScript, because the type checker catches errors
 before the code runs.
-\begin{lstlisting}[language=TypeScript]
-interface Material {
-  name: string;
-  density: number;        // kg/m^3
-  youngsModulus: number;  // Pa
-}
-
-function specificStiffness(m: Material): number {
-  return m.youngsModulus / m.density;
-}
-
-const al: Material = { name: "Al6061", density: 2700, youngsModulus: 69e9 };
-specificStiffness(al);              // OK
-specificStiffness({ name: "x" });   // compile-time error: properties missing
-const s: number = "25";             // compile-time error: string is not a number
-\end{lstlisting}
+\codefile{TypeScript}{others/material.ts}{static typing with TypeScript (last two lines are deliberate type errors)}
 
 \section{Beyond the browser}
 
@@ -238,7 +226,7 @@ const s: number = "25";             // compile-time error: string is not a numbe
 \textbf{Strengths} & \textbf{Weaknesses}\\
 \midrule
 Runs in every browser; nothing to install & Weak typing causes surprising results\\
-The only choice for interactive web pages & Only one number type (double); no built-in matrices\\
+The only choice for interactive web pages & Ordinary numbers are binary64 floats (plus separate BigInt); no built-in matrices\\
 Fast JIT engines & Small numerical/scientific ecosystem\\
 Huge ecosystem (npm) and community & Ecosystem changes very fast; dependency sprawl\\
 TypeScript adds safety for large projects & Event-driven and asynchronous style takes practice\\

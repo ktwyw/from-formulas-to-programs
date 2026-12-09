@@ -1,6 +1,9 @@
 /* Three small numerical tasks: Newton's method, trapezoidal rule, statistics. */
+#include <ctype.h>
+#include <errno.h>
 #include <math.h>
 #include <stdio.h>
+#include <stdlib.h>
 
 typedef double (*func)(double);           /* pointer to a function double -> double */
 
@@ -32,17 +35,40 @@ int main(void)
     int iters = newton(cubic, dcubic, &x);
     if (iters < 0) { fprintf(stderr, "no convergence\n"); return 1; }
     printf("Newton:     root = %.15f (%d iterations)\n", x, iters);
-    printf("Trapezoid:  integral = %.15f (n = 100)\n", trapezoid(sin, 0.0, M_PI, 100));
+    printf("Trapezoid:  integral = %.15f (n = 100)\n", trapezoid(sin, 0.0, acos(-1.0), 100));
 
-    double data[1000], sum = 0.0, ss = 0.0;
-    int n = 0;
     FILE *f = fopen("yield.txt", "r");
     if (!f) { perror("yield.txt"); return 1; }
-    while (n < 1000 && fscanf(f, "%lf", &data[n]) == 1) n++;
+
+    /* Welford's streaming algorithm: handles arbitrarily many rows without a fixed array cap. */
+    size_t n = 0, line_no = 0;
+    double mean = 0.0, m2 = 0.0;
+    char line[256];
+    while (fgets(line, sizeof line, f) != NULL) {
+        line_no++;
+        char *p = line;
+        while (isspace((unsigned char)*p)) p++;
+        if (*p == '\0') continue;
+
+        errno = 0;
+        char *end = NULL;
+        double v = strtod(p, &end);
+        while (end != NULL && isspace((unsigned char)*end)) end++;
+        if (errno != 0 || end == p || *end != '\0' || !isfinite(v)) {
+            fprintf(stderr, "yield.txt:%zu: invalid number\n", line_no);
+            fclose(f);
+            return 1;
+        }
+        n++;
+        double delta = v - mean;
+        mean += delta / (double)n;
+        m2 += delta * (v - mean);
+    }
     fclose(f);
-    for (int i = 0; i < n; i++) sum += data[i];
-    double mean = sum / n;
-    for (int i = 0; i < n; i++) ss += (data[i] - mean) * (data[i] - mean);
-    printf("Statistics: n = %d, mean = %.3f, std = %.3f\n", n, mean, sqrt(ss / (n - 1)));
+    if (n < 2) {
+        fprintf(stderr, "yield.txt: need at least 2 observations (got %zu)\n", n);
+        return 1;
+    }
+    printf("Statistics: n = %zu, mean = %.3f, std = %.3f\n", n, mean, sqrt(m2 / (double)(n - 1)));
     return 0;
 }

@@ -285,7 +285,7 @@ Files are opened with an explicit unit:
 \begin{lstlisting}[language={[08]Fortran}]
 integer :: u, ios, n
 real(dp) :: value, total
-open(newunit=u, file="yield.txt", status="old", action="read")
+open(newunit=u, file="../data/yield.txt", status="old", action="read")
 total = 0.0_dp;  n = 0
 do
     read(u, *, iostat=ios) value

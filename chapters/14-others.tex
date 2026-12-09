@@ -122,29 +122,10 @@ arrays, and since 2023 Excel can also run \py code in cells.
 Microsoft Office. It is old and Windows-centred, but a vast number of engineering
 calculation workbooks in industry depend on it. A VBA user-defined function can be called
 from a cell like any built-in function:
-\begin{lstlisting}[language=VBA]
-' Darcy friction factor (Swamee-Jain), usable in a cell as =FRICTION(B2, C2)
-Function FRICTION(Re As Double, relRough As Double) As Double
-    If Re < 2300 Then
-        FRICTION = 64 / Re
-    Else
-        FRICTION = 0.25 / (Log(relRough / 3.7 + 5.74 / Re ^ 0.9) / Log(10)) ^ 2
-    End If
-End Function
-
-' A macro that fills a table with the Euler solution of the drag problem
-Sub DragTable()
-    Dim m As Double, c As Double, g As Double, dt As Double, v As Double
-    Dim n As Integer
-    m = 80: c = 0.25: g = 9.81: dt = 0.5: v = 0
-    Range("A1:B1").Value = Array("t (s)", "v (m/s)")
-    For n = 0 To 40
-        Cells(n + 2, 1).Value = n * dt
-        Cells(n + 2, 2).Value = v
-        v = v + dt * (g - c / m * v ^ 2)
-    Next n
-End Sub
-\end{lstlisting}
+\codefile{VBA}{others/friction_and_drag.bas}{Darcy friction factor and Euler table in VBA (untested without Excel)}
+As in the \py \code{Pipe} class of Chapter~\ref{ch:python}, \code{FRICTION} returns zero
+for non-positive Reynolds numbers and interpolates linearly across the transitional band
+($2300 \le \mathrm{Re} < 4000$) rather than jumping discontinuously at $\mathrm{Re} = 2300$.
 Note that VBA's \code{Log} is the natural logarithm, so $\log_{10}$ must be written
 \code{Log(x)/Log(10)} --- exactly the kind of detail that causes errors when formulas are
 translated between languages.
@@ -165,44 +146,23 @@ independent method --- or move the calculation into a tested script.
 Factories, water-treatment plants, packaging lines and building systems are controlled by
 \term{programmable logic controllers} (PLCs): rugged industrial computers that read sensors
 and switch motors, valves and heaters in a fixed cycle, typically every few milliseconds.
-The international standard \textbf{IEC 61131-3} defines five PLC languages:
+The international standard \textbf{IEC 61131-3:2025} specifies three PLC programming
+languages together with Sequential Function Chart structuring elements (earlier editions,
+including IEC 61131-3:2013, also included the historical assembly-like language
+\emph{Instruction List}, IL, which you may still encounter in legacy installations):
 \begin{itemize}
 \item \textbf{Ladder Diagram} (LD), a graphical language that looks like the relay wiring
   diagrams electricians used before computers: two vertical ``rails'' with horizontal
   ``rungs'' of contacts (inputs) and coils (outputs);
 \item \textbf{Function Block Diagram} (FBD), a graphical language of connected blocks;
 \item \textbf{Structured Text} (ST), a textual language similar to Pascal;
-\item \textbf{Sequential Function Chart} (SFC), for step-by-step sequences;
-\item Instruction List (IL), an assembly-like language, now deprecated.
+\item \textbf{Sequential Function Chart} (SFC), graphical elements used to structure
+  programs and function blocks into step-by-step sequences.
 \end{itemize}
 Here is a tank-filling controller in Structured Text. The pump starts when the level falls
 below a low switch and stops at a high switch (hysteresis again, as in the Arduino example
 of Chapter~\ref{ch:c}), and an emergency stop overrides everything:
-\begin{lstlisting}[language=StructuredText]
-PROGRAM TankControl
-VAR_INPUT
-    LevelLow    : BOOL;     (* TRUE when the level is below the low switch *)
-    LevelHigh   : BOOL;     (* TRUE when the level is above the high switch *)
-    EmergencyStop : BOOL;
-END_VAR
-VAR_OUTPUT
-    Pump        : BOOL;
-    Alarm       : BOOL;
-END_VAR
-VAR
-    RunTimer    : TON;      (* on-delay timer: alarm if pumping too long *)
-END_VAR
-
-IF EmergencyStop OR LevelHigh THEN   (* the conditions that stop the pump come first *)
-    Pump := FALSE;
-ELSIF LevelLow THEN
-    Pump := TRUE;
-END_IF;
-
-RunTimer(IN := Pump, PT := T#10m);   (* 10 minutes *)
-Alarm := RunTimer.Q;                  (* pump ran > 10 min: possible leak *)
-END_PROGRAM
-\end{lstlisting}
+\codefile{StructuredText}{others/tank_control.st}{tank controller in Structured Text (untested without a PLC tool)}
 The same logic as a ladder rung reads: \emph{if} (\code{LevelLow} \emph{or} \code{Pump})
 \emph{and not} \code{LevelHigh} \emph{and not} \code{EmergencyStop}, \emph{then} energise
 \code{Pump} --- the ``seal-in'' circuit known to every electrician. The order of the tests in
@@ -223,45 +183,9 @@ two main HDLs are \textbf{VHDL} (US Department of Defense, 1980s; Ada-like synta
 \textbf{Verilog} (1984; C-like syntax), with its extension SystemVerilog.
 
 A 4-bit counter that counts clock pulses and can be reset:
-\begin{lstlisting}[language=Verilog]
-module counter4 (
-    input  wire       clk,      // clock
-    input  wire       reset,    // synchronous reset
-    output reg  [3:0] count     // 4-bit output: 0 ... 15
-);
-    always @(posedge clk) begin // on every rising edge of the clock
-        if (reset)
-            count <= 4'b0000;
-        else
-            count <= count + 1; // wraps from 15 back to 0
-    end
-endmodule
-\end{lstlisting}
+\codefile{Verilog}{others/counter4.v}{4-bit counter in Verilog (untested without an HDL simulator)}
 The same counter in VHDL:
-\begin{lstlisting}[language=VHDL]
-library ieee;
-use ieee.std_logic_1164.all;
-use ieee.numeric_std.all;
-
-entity counter4 is
-    port (clk, reset : in  std_logic;
-          count      : out unsigned(3 downto 0));
-end entity;
-
-architecture rtl of counter4 is
-    signal c : unsigned(3 downto 0) := (others => '0');
-begin
-    process (clk)
-    begin
-        if rising_edge(clk) then
-            if reset = '1' then c <= (others => '0');
-            else c <= c + 1;
-            end if;
-        end if;
-    end process;
-    count <= c;
-end architecture;
-\end{lstlisting}
+\codefile{VHDL}{others/counter4.vhd}{4-bit counter in VHDL (untested without an HDL simulator)}
 Electrical and computer engineers use HDLs to design digital signal processing,
 communication interfaces, motor controllers and processors. MATLAB/Simulink (HDL Coder)
 and high-level synthesis tools can also generate HDL from C++ or block diagrams.
@@ -277,18 +201,7 @@ the rearranging. It is \emph{acausal}: an equation \code{m*der(v) = m*g - c*v\^{
 say which variable is computed from which. Components (resistors, masses, pipes, pumps,
 heat exchangers) are connected through \emph{ports}, and the tool assembles and solves the
 resulting system of differential--algebraic equations.
-\begin{lstlisting}[language=Modelica]
-model FallingBody "Falling object with quadratic air drag"
-  parameter Real m = 80 "mass (kg)";
-  parameter Real c = 0.25 "drag coefficient (kg/m)";
-  parameter Real g = 9.81 "gravitational acceleration (m/s2)";
-  Real v(start = 0, fixed = true) "speed (m/s)";
-  Real h(start = 3000, fixed = true) "height (m)";
-equation
-  m * der(v) = m * g - c * v^2;
-  der(h) = -v;
-end FallingBody;
-\end{lstlisting}
+\codefile{Modelica}{others/FallingBody.mo}{falling body in Modelica (untested without OpenModelica)}
 (\code{start} gives the initial value and \code{fixed = true} tells the tool to treat it
 as a firm initial condition, not as a first guess.) Modelica is used for multi-domain system simulation in the automotive, energy, building and
 process industries. Tools include the free \textbf{OpenModelica} and the commercial Dymola,
@@ -303,21 +216,7 @@ CNC (computer numerical control) milling machines, lathes, laser cutters and 3D 
 are driven by \textbf{G-code} (standardised as ISO 6983 and RS-274). Each line is a command
 to move the tool or change a machine state. G-code is usually generated by CAM software
 from a CAD model, but machinists read and edit it by hand.
-\begin{lstlisting}[language=GCode]
-(Cut a 40 mm x 20 mm rectangular pocket outline, 2 mm deep)
-G21                (units: millimetres)
-G90                (absolute coordinates)
-M03 S8000          (spindle on, clockwise, 8000 rpm)
-G00 X0 Y0 Z5       (rapid move above the start point)
-G01 Z-2 F100       (feed down into the material at 100 mm/min)
-G01 X40 F400       (cut along the edges)
-G01 Y20
-G01 X0
-G01 Y0
-G00 Z5             (retract)
-M05                (spindle off)
-M30                (end of program)
-\end{lstlisting}
+\codefile{GCode}{others/pocket.gcode}{rectangular pocket outline in G-code (untested; simulate before machining)}
 
 % ---------------------------------------------------------------------
 \section{Assembly language}
@@ -394,10 +293,16 @@ compare and version-control as they grow.
 \item Use \py's built-in \code{sqlite3} module to create the \code{tensile} table, insert
   the data from \file{tensile.csv}, and run the two queries of this chapter.
 \item Write a Bash script that compiles and runs the C, C++ and Fortran versions of the drag
-  program and uses \code{diff} to check that their outputs are identical.
+  program and runs \code{diff} between the C and Fortran outputs. Observe and explain why
+  plain \code{diff} flags all eleven data rows (C prints lowercase \code{e} in the error
+  column whereas Fortran prints uppercase \code{E}), and then write a short \py check that
+  parses the four numeric columns and verifies that all eleven numerical rows agree at the
+  printed precision.
 \item Implement the drag table in an Excel sheet using only formulas (one row per time
   step). Compare with the VBA macro. Which would you prefer to give to a colleague, and why?
 \item Draw the ladder diagram for the tank controller in this chapter.
-\item Install OpenModelica and simulate \code{FallingBody}. When does the body reach the
-  ground?
+\item Install OpenModelica and simulate \code{FallingBody} with a stop time of at least
+  $60\unit{s}$. Bracket and interpolate the ground-contact event ($h = 0$), and compare
+  your simulated contact time against the analytical solution $57.5029\unit{s}$ from
+  $h(t) = h_0 - (v_\mathrm{t}^2/g)\ln(\cosh(gt/v_\mathrm{t}))$.
 \end{exercises}

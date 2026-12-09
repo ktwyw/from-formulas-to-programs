@@ -23,7 +23,7 @@ without installing anything.}
 \py & Anaconda / Miniforge, python.org, uv & sudo apt install python3-pip & Google Colab, JupyterLite\\
 Fortran & gfortran (GCC), Intel oneAPI ifx, LFortran & sudo apt install gfortran & godbolt.org, play.fortran-lang.org\\
 C, C++ & GCC, Clang, Visual Studio (Windows), Xcode tools (macOS) & sudo apt install\newline build-essential & godbolt.org\\
-C\# & .NET SDK (dotnet.microsoft.com) & sudo apt install dotnet-sdk-8.0 & dotnetfiddle.net\\
+C\# & .NET 8/10 SDK (dotnet.microsoft.com) or Mono & sudo apt install dotnet-sdk-8.0\newline (or mono-mcs) & dotnetfiddle.net\\
 Java & Eclipse Temurin JDK (adoptium.net) & sudo apt install default-jdk & JDoodle, OneCompiler\\
 JavaScript & any web browser; Node.js (nodejs.org) & sudo apt install nodejs & browser console\\
 MATLAB & university licence (mathworks.com) & {\normalfont n/a} & MATLAB Online\\
@@ -57,9 +57,10 @@ $ python3 drag.py                                 # Python
 $ gfortran -O2 -Wall -o drag drag.f90 && ./drag   # Fortran
 $ gcc -std=c11 -O2 -Wall -o drag drag.c -lm && ./drag     # C
 $ g++ -std=c++20 -O2 -Wall -o drag drag.cpp && ./drag     # C++
-$ mcs Drag.cs && mono Drag.exe                    # C# with Mono
-$ dotnet run Drag.cs                              # C# with .NET 10 or later
-$ java Drag.java                                  # Java 11 or later
+$ mcs Drag.cs && mono Drag.exe                    # C# with Mono (used for stored .out files)
+$ dotnet new console -o drag && cp Drag.cs drag/Program.cs && dotnet run --project drag   # .NET 8
+$ dotnet run Drag.cs                              # C# file-based app (.NET 10 or later)
+$ javac Drag.java && java Drag                    # Java (every JDK); or: java Drag.java (Java 11+)
 $ node drag.js                                    # JavaScript
 $ octave --eval drag                              # Octave; in MATLAB type: drag
 $ Rscript drag.R                                  # R
@@ -74,11 +75,13 @@ own language folder. The programs of Chapter~\ref{ch:rosetta} are the exception:
 \file{yield.txt} from the current folder, and a copy of that file is kept in
 \file{code/rosetta/} for this purpose.
 
-To re-run every example at once and compare each output with the one printed in these
-notes, run the checking script from the top folder of the repository. Languages that are
-not installed on your computer are skipped.
+To re-run the automated examples, unit tests and notebook checks at once, run the checking
+script from the top folder of the repository. In student mode, languages that are not
+installed on your computer are skipped; in release/CI mode (\code{--release} or
+\code{--require}), missing required toolchains fail the run:
 \begin{lstlisting}[style=shell]
 $ python3 tools/check_examples.py
+$ python3 tools/check_examples.py --require python,c,cpp,fortran
 \end{lstlisting}
 
 % =====================================================================
@@ -95,7 +98,7 @@ print(f"{x:8.3f} {n:5d} {x:.2e} {name:>10s}")
 value = input("Prompt: ")          # always a string
 \end{lstlisting}
 
-\section*{Control flow}
+\section*{Control flow (independent templates)}
 \begin{lstlisting}[language=Python]
 if x > 0:
     ...
@@ -103,13 +106,20 @@ elif x == 0:
     ...
 else:
     ...
-for i in range(n):          # 0 ... n-1
-for i in range(1, n + 1):   # 1 ... n
+
+for i in range(n):                  # 0 ... n-1
+    ...
+for i in range(1, n + 1):           # 1 ... n
+    ...
 for item in items:
+    ...
 for i, item in enumerate(items):
+    ...
 for a, b in zip(list_a, list_b):
+    ...
 while condition:
-break; continue; pass
+    ...
+# Inside loops: break (exit), continue (next iteration), pass (do nothing)
 result = "big" if x > 10 else "small"      # conditional expression
 \end{lstlisting}
 
@@ -173,9 +183,11 @@ from scipy.interpolate import interp1d
 \ProjectChapter{Numerical Functions Across Languages}{app:functions}
 % =====================================================================
 
-\begin{sidewaystable}
+\begin{landscape}
+\begin{table}[p]
 \centering
-\caption{Common mathematical and numerical operations.}
+\caption{Common mathematical and numerical operations for real inputs (see notes below for
+complex numbers, negative dividends and half-integer rounding ties).}
 \small
 \setlength{\tabcolsep}{3pt}
 \resizebox{\linewidth}{!}{%
@@ -187,7 +199,7 @@ $\sqrt{x}$ & math.sqrt(x) & sqrt(x) & sqrt(x) & sqrt(x) & sqrt(x)\\
 $e^x$, $\ln x$ & math.exp, math.log & exp, log & exp, log & exp, log & exp, log\\
 $\log_{10} x$ & math.log10(x) & log10(x) & log10(x) & log10(x) & log10(x)\\
 $|x|$ & abs(x) & abs(x) & abs(x) & abs(x) & fabs(x) / std::abs\\
-$\pi$ & math.pi & pi & pi & pi, \textbackslash pi & M\_PI / std::numbers::pi\\
+$\pi$ & math.pi & pi & pi & pi, \textbackslash pi & acos(-1.0) / std::numbers::pi\\
 $\operatorname{atan2}(y,x)$ & math.atan2(y, x) & atan2(y, x) & atan2(y, x) & atan(y, x) & atan2(y, x)\\
 round & round(x) & round(x) & round(x) & round(x) & round(x)\\
 remainder & x \% y & mod(x, y) & x \%\% y & mod(x, y) & fmod(x, y)\\
@@ -198,7 +210,7 @@ sort & np.sort(a) & sort(a) & sort(a) & sort(a) & std::sort\\
 cumulative sum & np.cumsum(a) & cumsum(a) & cumsum(a) & cumsum(a) & std::partial\_sum\\
 dot product & a @ b & dot(a, b) & sum(a*b) & dot(a, b) & std::inner\_product\\
 matrix product & A @ B & A*B & A \%*\% B & A*B & (Eigen) A*B\\
-transpose & A.T & A\textquotesingle{} & t(A) & A\textquotesingle{} & (Eigen) A.transpose()\\
+transpose (plain / conj.) & A.T / A.conj().T & A.\textquotesingle{} / A\textquotesingle{} & t(A) / Conj(t(A)) & transpose(A) / A\textquotesingle{} & (Eigen) .transpose() / .adjoint()\\
 solve $A\mathbf{x}=\mathbf{b}$ & np.linalg.solve & A\textbackslash b & solve(A, b) & A\textbackslash b & (LAPACK / Eigen)\\
 eigenvalues & np.linalg.eigvals & eig(A) & eigen(A) & eigvals(A) & (LAPACK / Eigen)\\
 root of $f$ & scipy.optimize.brentq & fzero & uniroot & (Roots.jl) find\_zero & (GSL)\\
@@ -211,7 +223,20 @@ random normal & rng.normal() & randn & rnorm(1) & randn() & std::normal\_distrib
 read table & np.loadtxt, pd.read\_csv & readmatrix, readtable & read.csv & CSV.read & (by hand)\\
 \bottomrule
 \end{tabular}}
-\end{sidewaystable}
+\end{table}
+\end{landscape}
+
+\noindent\textbf{Important edge-case differences across languages:}
+(1)~\emph{Complex inputs:} MATLAB's \code{A\textquotesingle{}} and Julia's
+\code{A\textquotesingle{}} compute the \emph{conjugate} (Hermitian) transpose, and
+\code{dot(a, b)} in MATLAB and Julia conjugates the first argument, whereas NumPy's
+\code{A.T} and \code{a @ b} do not conjugate (use \code{A.\textquotesingle{}} in MATLAB and
+\code{transpose(A)} in Julia for a plain transpose; test with \code{[1+2i]}).
+(2)~\emph{Signed remainders:} \py \code{(-7) \% 2}, R \code{(-7) \%\% 2}, and MATLAB/Julia
+\code{mod(-7, 2)} return \code{+1} (sign of the divisor), whereas C \code{fmod(-7, 2)} and
+MATLAB/Julia \code{rem(-7, 2)} return \code{-1} (sign of the dividend).
+(3)~\emph{Rounding ties:} \py, R and Julia \code{round(2.5)} round ties to even
+(\code{2}), whereas C and MATLAB \code{round(2.5)} round ties away from zero (\code{3}).
 
 \noindent In C and C++, include \code{<math.h>}/\code{<cmath>} for the mathematical functions.
 Fortran uses the same names as C for most intrinsics (\code{sqrt}, \code{exp}, \code{log},

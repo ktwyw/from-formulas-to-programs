@@ -126,7 +126,16 @@ the inner surface, conduction through each layer ($R = L/(kA)$), and convection 
 outer surface ($R = 1/(hA)$). The total resistance is the sum, and the heat flow is
 $\dot Q = \Delta T / R_\mathrm{total}$.
 \codefile{Java}{java/Thermal.java}{interfaces and records: a composite wall}
+\begin{lstlisting}[style=shell]
+$ javac Thermal.java && java Thermal   # works on every JDK
+$ java Thermal.java                    # Java 11+: works because Thermal is declared first
+\end{lstlisting}
 \outfile{java/Thermal.out}
+Because \code{public class Thermal} is declared first in the file, both the two-step
+compile/run command and Java's single-file source launcher (\code{java Thermal.java}) find
+\code{main}; putting an interface first would cause the single-file launcher to fail.
+Passing \code{Locale.ROOT} to \code{printf} ensures dot decimals even on systems configured
+with a comma-decimal locale.
 The \code{record} keyword (Java 16+) defines a class whose fields are fixed at creation,
 and generates the constructor and accessor methods automatically. Both record types
 implement \code{ThermalResistance}, so the loop treats them uniformly. The output shows a
@@ -203,11 +212,21 @@ As programmers like to say, ``Java is to JavaScript as car is to carpet''.
   the time step and print the maximum error for $\Delta t = 0.5$, $0.25$ and $0.125$.
 \item In \file{Thermal.java}, how thick must the insulation be to reduce the heat loss to
   50~W? Find the answer by trial in the program, then check it by hand.
-\item Add a \code{Radiation} record to \file{Thermal.java} with a linearised radiative
-  resistance $R = 1/(h_r A)$, where $h_r = 4\varepsilon\sigma T_m^3$. Use the
-  Stefan--Boltzmann constant $\sigma = 5.67\times10^{-8}\unit{W/(m^2\,K^4)}$ and an
-  emissivity of $\varepsilon = 0.9$, a typical value for building surfaces. The mean
-  temperature $T_m$ must be in kelvin, not in degrees Celsius, before you cube it.
+\item Extend \file{Thermal.java} to include thermal radiation at the interior surface,
+  assuming the interior air and radiant surroundings are both at $20\,^\circ\mathrm{C}$
+  with a fixed linearisation temperature $T_m = 293\unit{K}$ (in kelvin). At a surface
+  exchanging heat with equal-temperature air and surroundings, convection and radiation act
+  in \emph{parallel}, not in series: their combined surface resistance is
+  $R_\mathrm{in,comb} = 1/[A(h_c + h_r)]$, where $h_r = 4\varepsilon\sigma T_m^3$,
+  $\sigma = 5.67\times10^{-8}\unit{W/(m^2\,K^4)}$, and $\varepsilon = 0.9$. Sketch the
+  resistance network, add a \code{CombinedSurface} (or \code{ParallelResistance}) record
+  implementing \code{ThermalResistance}, and confirm that (a)~setting $\varepsilon = 0$
+  recovers the base heat loss of $132.38\unit{W}$, and (b)~at $\varepsilon = 0.9$ the
+  parallel radiation path \emph{increases} heat loss to $134.31\unit{W}$ (whereas appending
+  a radiation term to the series list would wrongly reduce it to $125.20\unit{W}$). Note:
+  if the air and radiant surroundings are at different temperatures, a single equivalent
+  surface resistance no longer applies and both driving temperatures must be kept in the
+  surface energy balance.
 \enlargethispage{3\baselineskip}
 \item Explain the difference between \code{int} and \code{Integer} in Java. Why can you
   not write \code{List<int>}?
