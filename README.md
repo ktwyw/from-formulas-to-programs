@@ -11,7 +11,9 @@ students, with every example program provided as a file and verified against aut
 [![Code: MIT](https://img.shields.io/badge/code-MIT-green.svg)](LICENSE)
 [![Text: CC BY 4.0](https://img.shields.io/badge/text-CC%20BY%204.0-lightgrey.svg)](DATA_LICENSE.md)
 
-<img src="docs/images/cover.png" width="380" alt="Cover of the book: the title From Formulas to Programs, one Euler step of the falling-skydiver example written in six languages, and the computed speed curve.">
+<img src="docs/images/skydiver_euler.gif" width="820" alt="Falling skydiver ODE solved by the explicit Euler method as the time step refines from 4 s down to 0.0625 s alongside first-order O(dt) convergence against exact v_t tanh(g t / v_t)">
+
+*The running example in motion (Chapters 3–14): solving $m\,dv/dt = mg - cv^2$ for a falling skydiver across all 13 languages of the book. As the explicit Euler time step refines from $\Delta t = 4\text{ s}$ through the book's default $0.5\text{ s}$ down to $0.0625\text{ s}$, the piecewise trajectory snaps onto $v_\mathrm{t}\tanh(gt/v_\mathrm{t})$ and the maximum speed error drops linearly with $\Delta t$ (`tools/make_animations.py`).*
 
 </div>
 
@@ -24,9 +26,18 @@ to write and run a first program, and what it is good and bad at. The same small
 skydiver with air drag solved by the Euler method, is programmed in every language, so the
 languages can be compared line by line.
 
-> **Start in 60 seconds:** open [`From_Formulas_to_Programs.pdf`](From_Formulas_to_Programs.pdf) and
-> read "How to Use These Notes", or open the executed notebook
-> [`notebooks/running_example.ipynb`](notebooks/running_example.ipynb) here on GitHub.
+## Start in 60 seconds
+
+```bash
+git clone https://github.com/ktwyw/from-formulas-to-programs.git
+cd from-formulas-to-programs
+pip install -r requirements.txt
+cd code/python && python3 drag.py && pytest
+```
+
+Or open the 227-page book directly at [`From_Formulas_to_Programs.pdf`](From_Formulas_to_Programs.pdf),
+or browse the executed companion notebook
+[`notebooks/running_example.ipynb`](notebooks/running_example.ipynb) right here on GitHub.
 
 ## Why this book?
 
@@ -37,8 +48,8 @@ languages can be compared line by line.
   when the PDF is built.
 - **Written for beginners.** No knowledge beyond the first weeks of a Python course is assumed.
   Each chapter opens with a question and its learning outcomes, and ends with exercises and
-  selected self-check answers.
-- **Honest about what was tested.** See [Verification coverage](#what-the-checks-show) and
+  selected self-check answers across all 16 chapters.
+- **Honest about what was tested.** See [What the checks show](#what-the-checks-show) and
   [Scope and limitations](#scope-and-limitations).
 
 ## What the checks show
@@ -48,7 +59,7 @@ The script [`tools/check_examples.py`](tools/check_examples.py) runs in both **s
 any required toolchain is missing). Regression and edge-case tests live in
 [`tests/test_regressions.py`](tests/test_regressions.py), and GitHub Actions
 ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) runs all free compilers, interpreters,
-unit tests, notebook execution and LaTeX builds on push.
+unit tests, notebook execution and zero-warning LaTeX builds on every push.
 
 | Check | Result |
 |---|---|
@@ -58,48 +69,42 @@ unit tests, notebook execution and LaTeX builds on push.
 | Trapezoidal rule for $\int_0^\pi \sin x\,dx$, $n = 100$ | exact discrete sum $T_{100} = (\pi/100)\cot(\pi/200) = 1.999835503887443507\ldots$ rounds to **`1.999835503887444`**; R and Wolfram print `…443` due to sample-rounding vs. summation cancellation (Chapter 15 explains why) |
 | Automated checker inventory (`tools/check_examples.py`, 64 cases) | **56** exact `.out` comparisons, **8** validated/invariant checks (`numpy_speed.py`, `pointers.c`, `lj_md.py`, `wolfram/drag.wl`, `plot_drag.py`, `test_drag.py`, `drag.html`, `running_example.ipynb`) covering **65** of the **86** files under `code/`; the remaining **21** files are the **13** timing sources in `code/bench/` (documented in [`code/bench/README.md`](code/bench/README.md)) and **8** hand-checked specialist fragments in `code/others/` |
 
+## Computing in motion
+
 <p align="center">
-<img src="docs/images/drag_euler.png" width="520" alt="Speed of a falling skydiver against time: the exact solution as a curve, the Euler method as markers, and the terminal velocity as a dashed line.">
+<img src="docs/images/lj_molecular_dynamics.gif" width="820" alt="2D Lennard-Jones molecular dynamics simulation of 25 particles coloured by speed alongside kinetic, potential, and conserved total energy">
 </p>
 
-<sub>The running example. The exact solution, the Euler method with a time step of 0.5 s, and the
-terminal velocity of 56.03 m/s. All parameter values are assumed teaching values.</sub>
+*Chapter 3 in motion ([`code/python/lj_md.py`](code/python/lj_md.py)): 25 Lennard-Jones particles in a 2D periodic box integrated over 2,000 velocity-Verlet steps ($\Delta t = 0.005$) in 50 lines of vectorised NumPy. Particles are coloured by instantaneous speed $|{\mathbf v}_i|$ while kinetic energy $K$ and potential energy $U$ trade back and forth around a flat, conserved total energy $E = K + U \approx 0.626$ (`tools/make_animations.py`).*
+
+<p align="center">
+<img src="docs/images/rosetta_newton_trap.gif" width="820" alt="Chapter 15 Rosetta Stone numerical tasks: Newton's method converging quadratically to the cubic root alongside composite trapezoidal panels refining the integral of sin(x) from 0 to pi">
+</p>
+
+*Chapter 15 in motion ([`code/rosetta/`](code/rosetta)): the two core numerical tasks implemented side by side in all 13 languages. Left: Newton's method on $x^3 - 2x - 5 = 0$ reaches machine precision ($|x_5 - x^*| < 10^{-15}$) in five iterations. Right: refining the composite trapezoidal rule from $n = 2$ to $n = 100$ panels shrinks the discretisation error $|T_n - 2|$ quadratically to $1.64 \times 10^{-4}$ (`tools/make_animations.py`).*
 
 ## Gallery
 
-<p align="center">
-<img src="docs/images/sample_page.png" width="420" alt="A chapter opening page: the chapter title, a question box, a fact sheet for Python and the learning outcomes.">
-<img src="docs/images/benchmark.png" width="420" alt="Bar chart of run times of the same numerical loop in fourteen language variants on a logarithmic axis.">
-</p>
+| | |
+|---|---|
+| <img src="docs/images/cover.png" width="360" alt="Cover of From Formulas to Programs: title, one Euler step in six languages, and the falling-skydiver speed curve"> | <img src="docs/images/sample_page.png" width="360" alt="Chapter 3 opener page: title, guiding question, Python fact sheet, and learning outcomes"> |
+| Book cover ([`From_Formulas_to_Programs.pdf`](From_Formulas_to_Programs.pdf), 227 pages) | Sample chapter opener (Chapter 3: Python) |
+| <img src="docs/images/drag_euler.png" width="400" alt="Speed of a falling skydiver against time: exact solution, Euler method with dt = 0.5 s, and terminal velocity"> | <img src="docs/images/benchmark.png" width="400" alt="Bar chart of run times of the same numerical loop across fourteen language variants on a logarithmic axis"> |
+| Running example: Euler ($\Delta t = 0.5\text{ s}$) vs. exact solution | Chapter 15: 14-variant timing benchmark (log scale) |
 
-<sub>Left: a chapter opener. Right: the run time of one numerical loop in each language, measured on
-one computer (Chapter 15); the numbers are illustrative and will differ on other machines.</sub>
+## Installation and verification
 
-## Installation
-
-Nothing needs to be installed to read the book. To run the Python programs, unit tests and notebook:
-
-```bash
-git clone https://github.com/ktwyw/from-formulas-to-programs.git
-cd from-formulas-to-programs
-pip install -r requirements.txt     # includes NumPy, SciPy, Matplotlib, pandas, SymPy, JupyterLab, pytest
-```
-
-See [`ENVIRONMENT.md`](ENVIRONMENT.md) for the recorded verification environment and commands, and
-"Installing and Running the Languages" at the back of the book for free compilers and interpreters
-for all other languages.
-
-## Quick start
+Nothing needs to be installed to read the book. To run the Python programs, unit tests, animations and notebook:
 
 ```bash
-cd code/python
-python3 drag.py                      # prints the table shown in every language chapter
-pytest                               # runs the Chapter 3 unit test example (test_drag.py)
-
-cd ../..
-pytest tests/                        # runs repository physics, numerical & edge-case tests
-python3 tools/check_examples.py      # student mode: re-runs installed languages, skips missing ones
+pip install -r requirements.txt     # NumPy, SciPy, Matplotlib, pandas, SymPy, JupyterLab, pytest
+pytest tests/                       # repository physics, numerical & multi-language edge-case tests
+python3 tools/check_examples.py     # student mode: re-runs installed languages, skips missing ones
 ```
+
+See [`ENVIRONMENT.md`](ENVIRONMENT.md) for the recorded verification environment and release-mode
+commands, and "Installing and Running the Languages" at the back of the book for free compilers and
+interpreters for all other languages.
 
 ## What's inside
 
@@ -134,7 +139,7 @@ Each `name.out` file is the stored output of the program beside it.
 ## Repository layout
 
 ```
-From_Formulas_to_Programs.pdf   the book (rebuilt via latexmk -pdf main.tex / CI)
+From_Formulas_to_Programs.pdf   the book (227 pages; rebuilt via latexmk -pdf main.tex / CI)
 main.tex, metadata.tex,         LaTeX source of the book
 booksetup.tex, codebook.tex,      (compile with: latexmk -pdf main.tex,
 frontmatter/, chapters/,           or open in Overleaf with main.tex and pdfLaTeX)
@@ -142,9 +147,10 @@ backmatter/, figures/
 code/                           all 86 example programs, their outputs and data
 notebooks/                      an executed companion notebook for the running example
 tools/check_examples.py         re-runs the examples, unit tests and notebook checks
-tests/test_regressions.py       physics, numerical, edge-case and checker regression suite
+tools/make_animations.py        regenerates the three README physics & numerical GIFs
+tests/test_regressions.py       physics, numerical, edge-case, GIF and checker regression suite
 .github/workflows/ci.yml        multi-toolchain verification and automated TeX Live book build
-docs/images/                    images used in this README
+docs/images/                    animated GIFs, cover, sample page and figures used in this README
 ENVIRONMENT.md                  dated verification environment and commands
 ERRATA.md, CHANGELOG.md         corrections and version history
 ```

@@ -359,3 +359,27 @@ def test_plot_benchmark_runs_from_repo_root():
         src = (ROOT / "figures" / "plot_benchmark.py").read_text(encoding="utf-8")
         assert "with TIMES_FILE.open" in src
         assert "hatch" not in src
+
+
+def test_readme_animations_and_image_links():
+    from PIL import Image
+
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    expected_gifs = [
+        "docs/images/skydiver_euler.gif",
+        "docs/images/lj_molecular_dynamics.gif",
+        "docs/images/rosetta_newton_trap.gif",
+    ]
+    for rel in expected_gifs:
+        assert rel in readme, f"{rel} missing from README.md"
+        p = ROOT / rel
+        assert p.exists() and p.stat().st_size > 20_000
+        with Image.open(p) as im:
+            assert im.format == "GIF"
+            assert getattr(im, "is_animated", False) and im.n_frames >= 10
+            assert im.size[0] >= 1000 and im.size[1] >= 400
+
+    # Verify every local <img src="..."> in README.md resolves
+    for src in re.findall(r'<img\s+[^>]*src="([^"]+)"', readme):
+        if not src.startswith(("http://", "https://")):
+            assert (ROOT / src).exists(), f"broken README image: {src}"
